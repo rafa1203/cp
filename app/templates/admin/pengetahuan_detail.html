@@ -1,0 +1,31 @@
+{% extends "admin/dasar.html" %}
+{% block judul %}{{ sumber.kepala.get('singkatan') or sumber.nama }}{% endblock %}
+{% set menu_aktif = 'pengetahuan' %}
+{% block isi %}
+<p><a href="/admin/pengetahuan">&larr; Semua sumber</a></p>
+<h1>{{ sumber.kepala.get('judul') or sumber.nama }}</h1>
+<p class="sub"><code>{{ sumber.nama }}</code> · {{ sumber.potongan|length }} potongan · diakses {{ sumber.kepala.get('diakses', '-') }} · diubah {{ sumber.diubah|waktu }}
+  {% if sumber.kepala.get('tautan') %} · <a href="{{ sumber.kepala.get('tautan') }}" target="_blank" rel="noopener noreferrer">dokumen asli</a>{% endif %}</p>
+
+{% if sumber.galat %}<div class="pesan galat">{{ sumber.galat }}</div>{% endif %}
+
+<div class="kartu aksi">
+  <a class="tombol kedua" href="/admin/pengetahuan/{{ sumber.nama }}/unduh">Unduh berkas</a>
+  {% if sumber.aktif %}
+  <form method="post" action="/admin/pengetahuan/{{ sumber.nama }}/nonaktifkan"><button class="bahaya" type="submit">Nonaktifkan</button></form>
+  <span class="ket">Sumber nonaktif dikeluarkan dari indeks RAG, tetapi berkasnya tetap disimpan.</span>
+  {% else %}
+  <form method="post" action="/admin/pengetahuan/{{ sumber.nama }}/aktifkan"><button type="submit">Aktifkan</button></form>
+  {% endif %}
+</div>
+
+{% if sumber.kepala.get('catatan') %}<div class="kartu"><h2>Catatan</h2><p>{{ sumber.kepala.get('catatan') }}</p></div>{% endif %}
+
+{% for p in sumber.potongan %}
+<div class="kartu">
+  <h2>{{ p.rujukan }}</h2>
+  <p class="ket">Kelompok: {{ p.kelompok|map(attribute='value')|join(', ') }}{% if p.kode_jenis %} · Kode jenis: {{ p.kode_jenis|join(', ') }}{% endif %}</p>
+  <p style="margin-bottom: 0;">{{ p.teks }}</p>
+</div>
+{% endfor %}
+{% endblock %}

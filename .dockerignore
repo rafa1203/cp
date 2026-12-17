@@ -1,0 +1,20 @@
+# Image hanya berisi kode, data, manifest model, dan skrip unduh.
+# Model selalu diunduh dari rilis dan diperiksa SHA-256-nya, tidak disalin dari laptop.
+.venv/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+tests/
+# Indeks RAG dibangun di kontainer; unduhan mentah dan hasil evaluasi tidak dibutuhkan server.
+data/chroma/
+data/rag/sumber_mentah/
+data/rag/hasil/
+# Statistik dan perubahan lokasi di laptop tidak ikut ke image.
+data/admin/
+.env
+.env.*
+models/*
+!models/manifest.json
+Dockerfile
+.dockerignore

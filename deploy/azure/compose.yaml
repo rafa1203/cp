@@ -1,0 +1,50 @@
+# Backend EcoDrop Terpadu di VM Azure (Azure for Students).
+# Panduan: docs/Panduan_Hosting.md bagian "Azure for Students".
+#
+# Isi folder di VM (disusun saat deploy):
+#   Dockerfile, app/, data/, ... dari scripts/siapkan_space.py
+#   compose.yaml dan Caddyfile ini
+#   models/        berkas model + manifest.json, diunggah dari laptop
+#   ecodrop.env    GEMINI_API_KEY, ADMIN_SANDI_HASH, ADMIN_KUNCI_SESI, CORS_ASAL
+#   .env           DOMAIN=nama.wilayah.cloudapp.azure.com (dibaca Compose)
+#
+# Jalankan: docker compose up -d --build
+
+services:
+  app:
+    build: .
+    image: ecodrop-terpadu
+    restart: unless-stopped
+    env_file: ecodrop.env
+    volumes:
+      # Model tidak dimasukkan ke image; diperiksa dengan
+      # docker compose run --rm app python scripts/unduh_model.py --periksa
+      - ./models:/app/models:ro
+      # Statistik, perubahan lokasi admin, dan indeks RAG tetap ada saat
+      # kontainer dibuat ulang. Indeks yang tersimpan menghemat kuota embedding.
+      - admin:/app/data/admin
+      - chroma:/app/data/chroma
+    expose:
+      - "8000"
+
+  caddy:
+    # Caddy mengurus sertifikat HTTPS (Let's Encrypt) secara otomatis.
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?isi DOMAIN di berkas .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  admin:
+  chroma:
+  caddy_data:
+  caddy_config:

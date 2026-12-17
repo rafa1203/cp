@@ -1,0 +1,107 @@
+E-Waste Besar | E-Waste
+Beranda
+Tata Cara
+Jemput & Antar
+Lacak
+Regulasi
+Login
+Silahkan Pilih Jenis Form!
+Pribadi
+Dropbox
+1
+Pengisian Data Pribadi
+2
+Pengisiian Data E-Waste
+Form Permohonan Penjemputan E-Waste
+NIK
+Cek
+Nama
+Email
+Nomor WhatsApp
+Alamat (Contoh Pengisian Alamat : Jalan Mandala V no
+67)
+Kota/Kabupaten
+Kecamatan
+Kelurahan
+RT
+001
+002
+003
+004
+005
+006
+007
+008
+009
+010
+011
+012
+013
+014
+015
+016
+017
+018
+019
+020
+021
+022
+023
+024
+025
+026
+027
+028
+029
+030
+RW
+001
+002
+003
+004
+005
+006
+007
+008
+009
+010
+011
+012
+013
+014
+015
+016
+017
+018
+019
+020
+021
+022
+023
+024
+025
+026
+027
+028
+029
+030
+Photo Jalan Depan Rumah
+Tanggal Penjemputan
+Waktu Penjemputan
+Apakah jalan depan rumah bisa di access oleh
+kendaraan besar?
+Ya
+Tidak
+Selanjutnya
+Jenis
+Jumlah (Unit)
+Photo
+Action
+Estimasi Berat Barang (Minimal 5kg)
+Nama Lokasi
+Tanggal Penjemputan
+Waktu Penjemputan
+Photo Isi Drop Box/Dust
+Bin/Collection Point
+Kirim
+©2026 Dinas Lingkngan Hidup DKI Jakarta

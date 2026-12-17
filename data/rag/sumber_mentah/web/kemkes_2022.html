@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Direktorat Jenderal Kesehatan Lanjutan</title>
+
+    <!-- Favicon -->
+    <link rel="icon" href="https://keslan.kemkes.go.id/faticon.ico">
+    <meta name="google-site-verification" content="VhK1d5Rk2nQeXnd1N15c6E5-j_xLER2m484RsccznT8" />
+
+    <!-- <link href="https://keslan.kemkes.go.id/css/fullcalendar.min.css" rel="stylesheet" />
+    <link href="https://keslan.kemkes.go.id/css/fullcalendar.print.min.css" rel="stylesheet" media="print" /> -->
+    <!-- <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css"> -->
+    <!-- <link rel="stylesheet" href="https://keslan.kemkes.go.id/css/select2.min.css"/> -->
+    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/baguettebox.js/1.10.0/baguetteBox.min.css" /> -->
+
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://keslan.kemkes.go.id/css/style.css">
+
+    <!-- new css -->
+    <link rel="stylesheet" href="https://keslan.kemkes.go.id/css/header-modern.css">
+    <link rel="stylesheet" href="https://keslan.kemkes.go.id/css/beranda-modern.css">
+    <link rel="stylesheet" href="https://keslan.kemkes.go.id/css/footer-modern.css?v=1.0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet" /> <!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500&display=swap" rel="stylesheet"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/css/bootstrap-select.min.css" integrity="sha512-ARJR74swou2y0Q2V9k0GbzQ/5vJ2RBSoCWokg4zkfM29Fb3vZEQyv0iWBMW/yvKgyHSR/7D64pFMmU8nYmbRkg==" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.12.1/css/dataTables.bootstrap4.min.css">
+    <Strict-Transport-Security: max-age=31536000; includeSubDomains>
+
+        <style>
+            body {
+                font-family: 'Poppins', sans-serif;
+                background-color: #f6faf9;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+                font-family: 'Poppins', sans-serif;
+            }
+
+            p,
+            span,
+            button,
+            ul,
+            li {
+                font-family: 'Poppins', sans-serif;
+            }
+
+            a,
+            a:hover,
+            a:focus {
+                font-family: 'Poppins', sans-serif;
+            }
+
+            .font-poppins {
+                font-family: 'Poppins', sans-serif;
+            }
+        </style>
+
+        <!-- JS -->
+        <script src="https://keslan.kemkes.go.id/ckeditor/ckeditor.js" type="text/javascript"></script>
+        <script src="https://keslan.kemkes.go.id/js/jquery/jquery-3.6.0.min.js"></script>
+        <script src="https://code.jquery.com/jquery-migrate-3.3.2.min.js"></script>
+        <script src="https://keslan.kemkes.go.id/js/plugins/plugins.js"></script>
+</head>
+
+<body class="font-poppins">
+    <!-- Preloader -->
+    <!-- <div class="preloader d-flex align-items-center justify-content-center">
+        <div class="spinner">
+            <div class="double-bounce1"></div>
+            <div class="double-bounce2"></div>
+        </div>
+    </div> -->
+    <link rel="stylesheet"
+    href="https://keslan.kemkes.go.id/css/loading-modern.css">
+
+<div id="keslan-loading" class="keslan-loading" role="status" aria-label="Memuat halaman">
+    <div class="keslan-loading__glow"></div>
+
+    <div class="keslan-loading__content">
+
+        <div class="keslan-loading__brand">
+            <img
+                src="https://keslan.kemkes.go.id/img/Logo Kemkes Baru keslan.png"
+                alt="Logo Direktorat Jenderal Kesehatan Lanjutan"
+                class="keslan-loading__logo">
+        </div>
+
+
+        <p class="keslan-loading__tagline">
+            Bersama untuk Pelayanan<br>
+            Kesehatan yang Lebih Baik
+        </p>
+
+        <div class="keslan-loading__progress" aria-hidden="true">
+            <span></span>
+        </div>
+
+        <p class="keslan-loading__label">MEMUAT<span>...</span></p>
+        <span class="keslan-loading__sr-only">Mohon tunggu, halaman sedang dimuat.</span>
+    </div>
+
+    <!-- Gelombang dekoratif berlapis -->
+    <div class="keslan-loading__waves" aria-hidden="true">
+        <svg class="keslan-loading__wave keslan-loading__wave--back"
+            viewBox="0 0 1440 400" preserveAspectRatio="none">
+            <path d="M0 100 C220 40 320 310 600 280 S1020 70 1440 120 V400 H0Z"
+                fill="#d9f7f1" />
+        </svg>
+
+        <svg class="keslan-loading__wave keslan-loading__wave--middle"
+            viewBox="0 0 1440 400" preserveAspectRatio="none">
+            <path d="M0 180 C250 40 360 360 700 300 S1150 40 1440 90 V400 H0Z"
+                fill="#9ce8df" fill-opacity=".7" />
+        </svg>
+
+        <svg class="keslan-loading__wave keslan-loading__wave--front"
+            viewBox="0 0 1440 400" preserveAspectRatio="none">
+            <path d="M0 250 C180 120 390 370 650 330 S1100 100 1440 170 V400 H0Z"
+                fill="#0ab7a3" fill-opacity=".23" />
+        </svg>
+
+        <svg class="keslan-loading__wave keslan-loading__wave--highlight"
+            viewBox="0 0 1440 400" preserveAspectRatio="none">
+            <path d="M0 180 C250 40 360 360 700 300 S1150 40 1440 90"
+                fill="none" stroke="#fff" stroke-opacity=".85"
+                stroke-width="3" />
+        </svg>
+    </div>
+</div>
+
+<script src="https://keslan.kemkes.go.id/js/loading-modern.js"></script>
+    <!-- ##### Header Area Start ##### -->
+<link rel="stylesheet" href="https://keslan.kemkes.go.id/css/header-modern.css">
+
+<header class="header-area">
+
+    <!-- =====================================================
+         TOP BAR
+    ====================================================== -->
+    <div class="keslan-topbar">
+
+        <div class="keslan-topbar-inner">
+
+            <div class="keslan-government">
+                <!-- <i class="fa fa-university"></i>
+
+                <span>
+                    Kementerian Kesehatan Republik Indonesia
+                </span> -->
+            </div>
+
+            <div class="keslan-top-links">
+
+                <!-- <a href="https://keslan.kemkes.go.id/Profilppid">
+                    PPID
+                </a> -->
+
+                <!-- <span class="keslan-top-divider">|</span> -->
+
+                <a href="https://keslan.kemkes.go.id/sitemap">
+                    Sitemap
+                </a>
+
+                <span class="keslan-top-divider">|</span>
+
+                <a href="https://keslan.kemkes.go.id/contact">
+                    Kontak
+                </a>
+
+                <span class="keslan-top-divider">|</span>
+
+                <a href="https://keslan.kemkes.go.id/pusatbantuan">
+                    FAQ
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Navbar Area -->
+    <div class="news-main-menu" id="sticker">
+        <div class="classy-nav-container breakpoint-off">
+
+            <!-- Menu -->
+            <nav class="classy-navbar justify-content-between" id="magNav">
+
+                <!-- Nav brand -->
+                
+                    <a href="https://keslan.kemkes.go.id/" class="logo-kemkes">
+                        <img
+                            src="https://keslan.kemkes.go.id/img/LogoKemKesDKL.png"
+                            alt="Logo Kemenkes">
+                    </a>
+
+                
+                <!-- Navbar Toggler -->
+                <div class="classy-navbar-toggler">
+                    <span class="navbarToggler"><span></span><span></span><span></span></span>
+                </div>
+
+                <!-- Nav Content -->
+                <div class="nav-content d-flex align-items-center">
+                    <div class="classy-menu">
+
+                        <!-- Close Button -->
+                        <div class="keslan-mobile-drawer-head">
+                            <a href="https://keslan.kemkes.go.id/" class="keslan-mobile-drawer-logo">
+                                <img src="https://keslan.kemkes.go.id/img/LogoKemKesDKL.png" alt="Kemenkes Ditjen Kesehatan Lanjutan">
+                            </a>
+
+                            <div class="classycloseIcon" aria-label="Tutup menu">
+                                <div class="cross-wrap"><span class="top"></span><span class="bottom"></span></div>
+                            </div>
+                        </div>
+
+                        <!-- Search khusus tablet/mobile -->
+                        <div class="keslan-mobile-search">
+                            <form action="https://keslan.kemkes.go.id/Cari" method="get" autocomplete="off">
+                                <input
+                                    type="text"
+                                    name="q"
+                                    id="q-mobile"
+                                    placeholder="Cari informasi..."
+                                    value=""
+                                    maxlength="255"
+                                    pattern="^[a-zA-Z0-9\s.,!?@_-]*$"
+                                    aria-label="Cari informasi">
+                                <button type="submit" aria-label="Cari">
+                                    <i class="fa fa-search" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Nav Start -->
+                                                    <div class="classynav">
+                                <ul>
+                                    <li><a href="https://keslan.kemkes.go.id/">Beranda</a></li>
+                                    <li><a href="#">Profil</a>
+                                        <ul class="dropdown">
+                                            <li class="has-submenu"><a href="#">Profil Ditjen Keslan</a>
+                                                <!-- Dropdown untuk Tugas dan Fungsi -->
+                                                <ul class="dropdown">
+                                                    <li><a href="https://keslan.kemkes.go.id/profil">Tugas dan Fungsi</a></li>
+                                                    <li><a href="https://keslan.kemkes.go.id/Visimisiyankes">Visi dan Misi</a></li>
+                                                    <li><a href="https://keslan.kemkes.go.id/strukturorganisasi">Struktur Organisasi</a></li>
+                                                    <li><a href="https://keslan.kemkes.go.id/profil/pejabat">Profil Pejabat</a></li>
+                                                    <li><a href="https://keslan.kemkes.go.id/lhkpn">LHKPN Pejabat</a></li>
+                                                </ul>
+                                            </li>
+                                            <li class="has-submenu"><a href="#">Profil PPID</a>
+                                                <ul class="dropdown">
+                                                    <li><a href="https://keslan.kemkes.go.id/Profilppid">Profil Singkat PPID</a></li>
+                                                    <li><a href="https://keslan.kemkes.go.id/Visimisippid">Visi dan Misi PPID</a></li>
+                                                    <li style="display: inline-block;"><a href="https://keslan.kemkes.go.id/Tugasfungsippid">Tugas dan Fungsi</a></li>
+                                                    <li><a href="https://keslan.kemkes.go.id/Strukturppid">Struktur PPID</a></li>
+                                                    <li><a href="https://keslan.kemkes.go.id/maklumat">Maklumat</a></li>
+                                                </ul>
+                                            </li>
+                                            <li><a href="https://keslan.kemkes.go.id/Sejarah_keslan">Sejarah</a></li>
+                                        </ul>
+                                    </li>
+                                    <li><a href="#">Informasi Publik</a>
+                                        <ul class="dropdown" style="width: 200px;">
+                                            <li style="display: inline-block;"><a href="https://keslan.kemkes.go.id/ppid/informasi-berkala">Informasi Berkala</a></li>
+                                            <li style="display: inline-block;"><a href="https://keslan.kemkes.go.id/ppid/informasi-setiap-saat">Informasi Setiap Saat</a></li>
+                                            <li style="display: inline-block;"><a href="https://keslan.kemkes.go.id/ppid/informasi-serta-merta">Informasi Serta Merta</a></li>
+                                            <li><a href="https://keslan.kemkes.go.id/Wbs">WBS Kemenkes</a></li>
+                                            <li><a href="https://keslan.kemkes.go.id/lapor">SP4N-Lapor</a></li>
+                                            <!-- <li style="display: inline-block;"><a href="https://keslan.kemkes.go.id/pusatbantuan">FAQ</a></li> -->
+                                        </ul>
+                                    </li>
+                                    <li><a href="https://keslan.kemkes.go.id/uptkami">UPT</a></li>
+                                    <li><a href="https://keslan.kemkes.go.id/produkhukum">Produk Hukum</a></li>
+                                    <!-- <li><a href="https://keslan.kemkes.go.id/contact">KONTAK</a></li> -->
+                                </ul>
+                            </div>
+
+                        
+                        <!-- Nav End -->
+                    </div>
+
+                    <div class="top-meta-data d-flex align-items-center ">
+                        <!-- Top Search Area -->
+                        <div class="top-search-area">
+                            <form action="https://keslan.kemkes.go.id/Cari" method="get" autocomplete="off">
+                                <input type="text"
+                                    name="q"
+                                    id="q"
+                                    placeholder="Search and hit enter..."
+                                    value=""
+                                    maxlength="255"
+                                    pattern="^[a-zA-Z0-9\s.,!?@_-]*$"
+                                    required>
+                                <button type="submit" class="btn">
+                                    <i class="fa fa-search" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Login -->
+                                                    <!-- <a href="" class="login-btn"><i class="fa fa-user" aria-hidden="true"></i></a> -->
+                        
+                    </div>
+                </div>
+
+                                    <a href="https://keslan.kemkes.go.id/" class="logo-hastagg">
+                        <img src="https://keslan.kemkes.go.id/img/Hastag keslan Putih.png" alt="Hastagg">
+                    </a>
+                            </nav>
+        </div>
+    </div>
+</header>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const header = document.querySelector('.header-area');
+
+        if (!header) return;
+
+        const toggler = header.querySelector('.classy-navbar-toggler');
+        const menu = header.querySelector('.classy-menu');
+        const closeBtn = header.querySelector('.classycloseIcon');
+        const originalNav = header.querySelector('.classynav');
+
+        if (!toggler || !menu || !originalNav) return;
+
+        const isMobile = () => window.matchMedia('(max-width: 991px)').matches;
+
+        /*
+         * =========================================================
+         * OVERLAY
+         * =========================================================
+         */
+        let mobileOverlay = document.querySelector('.keslan-mobile-overlay');
+
+        if (!mobileOverlay) {
+            mobileOverlay = document.createElement('div');
+            mobileOverlay.className = 'keslan-mobile-overlay';
+            mobileOverlay.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(mobileOverlay);
+        }
+
+        /*
+         * =========================================================
+         * BUAT NAVBAR MOBILE TERPISAH
+         *
+         * Kita tidak memakai .classynav untuk accordion mobile.
+         * HTML menu asli hanya dijadikan sumber data.
+         *
+         * Dengan cara ini ClassyNav tidak bisa lagi menutup
+         * submenu kita.
+         * =========================================================
+         */
+        let mobileNav = menu.querySelector('.keslan-mobile-nav');
+
+        if (!mobileNav) {
+            mobileNav = document.createElement('nav');
+            mobileNav.className = 'keslan-mobile-nav';
+            mobileNav.setAttribute('aria-label', 'Menu mobile');
+
+            const sourceList = originalNav.querySelector(':scope > ul');
+
+            if (sourceList) {
+                const clonedList = sourceList.cloneNode(true);
+
+                // Bersihkan class/style bawaan yang dapat mengganggu.
+                clonedList.querySelectorAll('li').forEach(function(li) {
+                    /*
+                     * ClassyNav menambahkan class berikut secara dinamis.
+                     * Jangan bawa class tersebut ke mobile accordion.
+                     */
+                    li.classList.remove(
+                        'has-submenu',
+                        'active',
+                        'open',
+                        'current',
+                        'cn-dropdown-item',
+                        'has-down'
+                    );
+
+                    li.removeAttribute('style');
+                });
+
+                /*
+                 * ClassyNav juga menyisipkan <span class="dd-trigger">
+                 * sebagai tombol toggle dropdown. Elemen ini harus
+                 * dihapus dari clone karena mobile memakai accordion
+                 * mandiri.
+                 */
+                clonedList.querySelectorAll('.dd-trigger').forEach(function(trigger) {
+                    trigger.remove();
+                });
+
+                clonedList.querySelectorAll('a').forEach(function(a) {
+                    a.removeAttribute('style');
+                    a.removeAttribute('aria-expanded');
+                    a.removeAttribute('aria-haspopup');
+                });
+
+                clonedList.querySelectorAll('ul').forEach(function(ul) {
+                    ul.removeAttribute('style');
+                    ul.classList.add('keslan-mobile-submenu');
+                });
+
+                // Tandai parent menu yang mempunyai submenu langsung.
+                clonedList.querySelectorAll('li').forEach(function(li) {
+                    const hasDirectSubmenu = Array.from(li.children).some(function(child) {
+                        return child.tagName &&
+                            child.tagName.toLowerCase() === 'ul';
+                    });
+
+                    if (hasDirectSubmenu) {
+                        li.classList.add('keslan-mobile-has-submenu');
+                    }
+                });
+
+                mobileNav.appendChild(clonedList);
+            }
+
+            // Letakkan navbar mobile setelah search.
+            const mobileSearch = menu.querySelector('.keslan-mobile-search');
+
+            if (mobileSearch) {
+                mobileSearch.insertAdjacentElement('afterend', mobileNav);
+            } else {
+                menu.appendChild(mobileNav);
+            }
+        }
+
+        /*
+         * =========================================================
+         * MOBILE MENU OPEN / CLOSE
+         * =========================================================
+         */
+        function closeAllMobileSubmenus() {
+            mobileNav
+                .querySelectorAll('li.keslan-mobile-open')
+                .forEach(function(item) {
+                    item.classList.remove('keslan-mobile-open');
+                });
+
+            mobileNav
+                .querySelectorAll('a[aria-expanded="true"]')
+                .forEach(function(link) {
+                    link.setAttribute('aria-expanded', 'false');
+                });
+        }
+
+        function openMobileMenu() {
+            if (!isMobile()) return;
+
+            document.body.classList.add('keslan-mobile-nav-open');
+            menu.classList.add('keslan-mobile-open');
+            toggler.classList.add('keslan-toggler-active');
+            toggler.setAttribute('aria-expanded', 'true');
+            mobileOverlay.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeMobileMenu() {
+            document.body.classList.remove('keslan-mobile-nav-open');
+            menu.classList.remove('keslan-mobile-open');
+            toggler.classList.remove('keslan-toggler-active');
+            toggler.setAttribute('aria-expanded', 'false');
+            mobileOverlay.setAttribute('aria-hidden', 'true');
+
+            closeAllMobileSubmenus();
+        }
+
+        /*
+         * =========================================================
+         * HAMBURGER
+         * =========================================================
+         */
+        toggler.setAttribute('role', 'button');
+        toggler.setAttribute('tabindex', '0');
+        toggler.setAttribute('aria-label', 'Buka menu');
+        toggler.setAttribute('aria-expanded', 'false');
+
+        toggler.addEventListener('click', function(e) {
+            if (!isMobile()) return;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            if (menu.classList.contains('keslan-mobile-open')) {
+                closeMobileMenu();
+            } else {
+                openMobileMenu();
+            }
+        }, true);
+
+        toggler.addEventListener('keydown', function(e) {
+            if (!isMobile()) return;
+
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggler.click();
+            }
+        });
+
+        /*
+         * =========================================================
+         * CLOSE BUTTON
+         * =========================================================
+         */
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function(e) {
+                if (!isMobile()) return;
+
+                e.preventDefault();
+                e.stopImmediatePropagation();
+
+                closeMobileMenu();
+            }, true);
+        }
+
+        /*
+         * =========================================================
+         * MOBILE ACCORDION
+         *
+         * Deteksi submenu berdasarkan UL langsung milik LI.
+         *
+         * Level:
+         * Profil
+         *   ├─ Profil Ditjen Keslan
+         *   │    ├─ Tugas dan Fungsi
+         *   │    ├─ Visi dan Misi
+         *   │    └─ ...
+         *   └─ Profil PPID
+         *        ├─ Profil Singkat PPID
+         *        └─ ...
+         *
+         * Informasi Publik
+         *   ├─ Informasi Berkala
+         *   ├─ Informasi Setiap Saat
+         *   └─ ...
+         * =========================================================
+         */
+        function directSubmenu(li) {
+            if (!li) return null;
+
+            for (const child of li.children) {
+                if (
+                    child.tagName &&
+                    child.tagName.toLowerCase() === 'ul'
+                ) {
+                    return child;
+                }
+            }
+
+            return null;
+        }
+
+        function getDirectLink(li) {
+            if (!li) return null;
+
+            for (const child of li.children) {
+                if (
+                    child.tagName &&
+                    child.tagName.toLowerCase() === 'a'
+                ) {
+                    return child;
+                }
+            }
+
+            return null;
+        }
+
+        function closeSiblingSubmenus(li) {
+            const parent = li.parentElement;
+
+            if (!parent) return;
+
+            Array.from(parent.children).forEach(function(sibling) {
+                if (
+                    sibling !== li &&
+                    sibling.tagName &&
+                    sibling.tagName.toLowerCase() === 'li'
+                ) {
+                    sibling.classList.remove('keslan-mobile-open');
+
+                    const siblingLink = getDirectLink(sibling);
+
+                    if (siblingLink) {
+                        siblingLink.setAttribute(
+                            'aria-expanded',
+                            'false'
+                        );
+                    }
+
+                    // Tutup seluruh anak dari sibling.
+                    sibling
+                        .querySelectorAll('li.keslan-mobile-open')
+                        .forEach(function(child) {
+                            child.classList.remove(
+                                'keslan-mobile-open'
+                            );
+                        });
+
+                    sibling
+                        .querySelectorAll('a[aria-expanded="true"]')
+                        .forEach(function(childLink) {
+                            childLink.setAttribute(
+                                'aria-expanded',
+                                'false'
+                            );
+                        });
+                }
+            });
+        }
+
+        mobileNav.addEventListener('click', function(e) {
+            if (!isMobile()) return;
+
+            /*
+             * Cari LI yang paling dekat dengan area yang diklik.
+             * Ini membuat seluruh area baris parent menjadi kontrol,
+             * bukan hanya teks/link-nya.
+             */
+            const li = e.target.closest('li');
+
+            if (!li || !mobileNav.contains(li)) return;
+
+            const submenu = directSubmenu(li);
+
+            /*
+             * PARENT MENU DENGAN SUBMENU
+             */
+            if (submenu) {
+                /*
+                 * LI yang ditemukan dengan closest('li') selalu
+                 * merupakan item menu yang paling dekat dengan
+                 * posisi klik.
+                 *
+                 * Karena itu TIDAK perlu lagi memeriksa
+                 * e.target.closest('ul'). Pemeriksaan tersebut justru
+                 * membuat parent seperti Profil dan Informasi Publik
+                 * tidak bisa membuka submenu.
+                 */
+                const parentLink = getDirectLink(li);
+
+                /*
+                 * Seluruh baris parent adalah area kontrol.
+                 * Klik teks, ruang kosong, atau area panah semuanya
+                 * membuka / menutup submenu.
+                 */
+                e.preventDefault();
+                e.stopPropagation();
+
+                const isOpen =
+                    li.classList.contains('keslan-mobile-open');
+
+                closeSiblingSubmenus(li);
+
+                if (isOpen) {
+                    li.classList.remove('keslan-mobile-open');
+
+                    if (parentLink) {
+                        parentLink.setAttribute(
+                            'aria-expanded',
+                            'false'
+                        );
+                    }
+                } else {
+                    li.classList.add('keslan-mobile-open');
+
+                    if (parentLink) {
+                        parentLink.setAttribute(
+                            'aria-expanded',
+                            'true'
+                        );
+                    }
+                }
+
+                return;
+            }
+
+            /*
+             * LINK AKHIR
+             */
+            const link = e.target.closest('a');
+
+            if (!link || !li.contains(link)) return;
+
+            const href = link.getAttribute('href');
+
+            if (
+                href &&
+                href !== '#' &&
+                href.trim() !== '' &&
+                !href.toLowerCase().startsWith('javascript:')
+            ) {
+                closeMobileMenu();
+            }
+        });
+
+        /*
+         * =========================================================
+         * OVERLAY / ESC
+         * =========================================================
+         */
+        mobileOverlay.addEventListener('click', function() {
+            closeMobileMenu();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (
+                e.key === 'Escape' &&
+                document.body.classList.contains(
+                    'keslan-mobile-nav-open'
+                )
+            ) {
+                closeMobileMenu();
+            }
+        });
+
+        /*
+         * =========================================================
+         * RESIZE
+         * =========================================================
+         */
+        window.addEventListener('resize', function() {
+            if (!isMobile()) {
+                closeMobileMenu();
+            }
+        });
+    });
+</script>
+
+<!-- ##### Header Area End ##### -->    <!-- =========================================================
+     BACA ARTIKEL
+     ========================================================= -->
+
+<link rel="stylesheet" href="https://keslan.kemkes.go.id/css/modern-baca-artikel.css">
+<link rel="stylesheet" href="https://keslan.kemkes.go.id/css/breadcrumb.css">
+
+<!-- =====================================================
+         BREADCRUMB
+    ====================================================== -->
+
+<div class="keslan-breadcrumb">
+    <div class="container">
+
+        <nav aria-label="breadcrumb">
+
+            <ol class="breadcrumb">
+
+                <li class="breadcrumb-item">
+
+                    <a href="https://keslan.kemkes.go.id/">
+
+                        <i class="fa fa-home" aria-hidden="true"></i>
+
+                        Beranda
+
+                    </a>
+
+                </li>
+
+                <li class="breadcrumb-item active"
+                    aria-current="page">
+
+                    Artikel
+
+                </li>
+
+            </ol>
+
+        </nav>
+
+    </div>
+</div>
+
+
+<div class="modern-baca-artikel">
+    <div class="container">
+
+        
+            <div class="row modern-baca-layout">
+
+                <!-- =====================================================
+                     ARTIKEL UTAMA
+                     ===================================================== -->
+                <div class="col-lg-8">
+
+                    <article class="artikel-detail">
+
+                        <!-- Meta tanggal -->
+                        <div class="artikel-detail-meta-top">
+                            <span class="artikel-detail-date">
+                                <i class="fa fa-calendar-o" aria-hidden="true"></i>
+                                Rabu, 21 Desember 2022 22:24 WIB
+                            </span>
+                        </div>
+
+
+                        <!-- Judul -->
+                        <h1 class="artikel-detail-title">
+                            Cara Pemusnahan Obat yang Rusak/Kadaluwarsa di Rumah Tangga                        </h1>
+
+
+                        <!-- Author -->
+                        <div class="artikel-detail-author">
+                            <div class="artikel-author-icon">
+                                <i class="fa fa-user" aria-hidden="true"></i>
+                            </div>
+
+                            <div class="artikel-author-info">
+                                <span class="artikel-author-name">
+                                    apt. Dian Rismawati, S.Farm                                </span>
+
+                                <span class="artikel-author-unit">
+                                    RS Jiwa Dr. Radjiman Wediodiningrat Lawang                                </span>
+                            </div>
+                        </div>
+
+
+                        <!-- Share -->
+                        <div class="artikel-detail-share">
+
+                            <span class="share-label">
+                                Bagikan
+                            </span>
+
+                            <div class="share-buttons">
+
+                                <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkeslan.kemkes.go.id%2Fview_artikel%2F1972%2Fcara-pemusnahan-obat-yang-rusakkadaluwarsa-di-rumah-tangga"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="share-button share-facebook"
+                                    aria-label="Bagikan ke Facebook">
+                                    <i class="fa fa-facebook" aria-hidden="true"></i>
+                                </a>
+
+                                <a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fkeslan.kemkes.go.id%2Fview_artikel%2F1972%2Fcara-pemusnahan-obat-yang-rusakkadaluwarsa-di-rumah-tangga&text=Cara+Pemusnahan+Obat+yang+Rusak%2FKadaluwarsa+di+Rumah+Tangga"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="share-button share-twitter"
+                                    aria-label="Bagikan ke Twitter">
+                                    <i class="fa fa-twitter" aria-hidden="true"></i>
+                                </a>
+
+                                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fkeslan.kemkes.go.id%2Fview_artikel%2F1972%2Fcara-pemusnahan-obat-yang-rusakkadaluwarsa-di-rumah-tangga"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="share-button share-linkedin"
+                                    aria-label="Bagikan ke LinkedIn">
+                                    <i class="fa fa-linkedin" aria-hidden="true"></i>
+                                </a>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Gambar utama -->
+                        <div class="artikel-detail-image">
+                            <img
+                                src="https://keslan.kemkes.go.id/img/bg-img/gambarartikel_1671636299_138176.jpg"
+                                alt="Cara Pemusnahan Obat yang Rusak/Kadaluwarsa di Rumah Tangga">
+                        </div>
+
+
+                        <!-- Views -->
+                        <div class="artikel-detail-stats">
+                            <span>
+                                <i class="fa fa-eye" aria-hidden="true"></i>
+                                60417 kali dilihat
+                            </span>
+                        </div>
+
+
+                        <!-- Isi artikel -->
+                        <div class="artikel-detail-content">
+                            <p>Obat dapat menjadi persediaan di rumah namun obat bisa menjadi bahaya jika terlalu lama ditimbun/disimpan dan berakibat rusak/kadaluwarsa. Akan beresiko keracunan jika sampai obat yang rusak/kadaluwarsa terkonsumsi. Menyimpan obat juga harus konsekuen untuk menjaga obat agar tidak rusak/kadaluwarsa. Ciri-ciri obat rusak diantaranya terdapat perubahan bentuk, warna, bau, dan rasa. Mengelola obat yang rusak/kadaluwarsa dengan baik dapat mencegah penyalahgunaan obat terutama pencegahan sumber obat illegal termasuk obat palsu.</p><p>Masih banyak masyarakat yang menangani obat yang rusak/kadaluwarsa dengan cara dibuang ke tempat sampah rumah tangga dan penyimpanan obat yang tidak terpakai dilakukan hingga mencapai tanggal kadaluwarsa. Di negara-negara Asia Selatan dan Asia Tenggara, pada umumnya membuang obat yang tidak terpakai dengan membuang sampah Bersama sampah rumah tangga atau beberapa menyiramkannya ke dalam toilet. Hal ini dapat menimbulkan dampak yang tidak baik terhadap kesehatan dan lingkungan.</p><p>Pada tahun 2019, Badan Pengawasan Obat dan Makanan (BPOM) Republik Indonesia telah mencanangkan program “Ayo Buang Sampah Obat dengan Benar” yaitu dengan pengembalian obat sisa ke pelayanan farmasi komunitas seperti apotek, klinik dan puskesmas yang disebut dengan “<em>take-back program”</em>. Dengan program ini, terdapat 1.000 apotek yang telah bekerjasama dalam program untuk melakukan sosialisasi kepada masyarakat untuk mengembalikan obat kedaluwarsa yang dimilik ke apotek.  Dengan pengembalian obat sisa/tidak terpakai ke fasilitas pelayanan kesehatan (fasyankes), pemusnahan obat akan dilakukan dengan benar karena terdapat regulasi pada masing-masing fasyankes terkait cara pemusnahan obat.</p><p>Namun jika mendapati obat yang rusak/kadaluwarsa di rumah, apa yang harus dilakukan?</p><p>Berikut cara pemusnahan obat yang rusak/kadaluwarsa di rumah, diantaranya :</p><p>1.    Keluarkan obat dari kemasan/wadah aslinya.</p><p>2.    Campurkan obat dengan sesuatu yang tidak diinginkan seperti tanah, kotoran, atau bubuk kopi bekas di dalam plastik/wadah tertutup. Hal ini bertujuan untuk menghindari penyalahgunaan obat jika obat dibuang dalam kemasan aslinya</p><p>3.    Masukkan campuran tersebut ke dalam wadah tertutup, seperti kantong plastik tertutup/zipper bag, kemudian buang di tempat sampah rumah tangga.</p><p>4.    Lepaskan etiket atau informasi personal lain pada kemasan/wadah/botol/tube obat untuk melindungi identitas pasien.</p><p>5.    Buang kemasan obat (dus/blister/strip/bungkus lain) setelah dirobek atau digunting.</p><p>6.    Buang isi obat sirup ke saluran pembuangan air (jamban) setelah diencerkan. Hancurkan botolnya dan buang di tempat sampah.</p><p>7.    Gunting tube salep/krim terlebih dahulu dan buang secara terpisah dari tutupnya di tempat sampah.</p><p>8.    Untuk sediaan insulin, buang jarum insulin setelah dirusak dan dalam keadaan tutup terpasang kembali.</p><p>9.    Untuk menghilangkan penyalahgunaan, bekas wadah obat berupa botol plastik, pot plastik atau kaca (gelas), dan tube dibuang dengan cara menghilangkan semua label dari wadah dan tutup, merusak wadah dengan cara digunting, dicacah, atau dipecahkan untuk kemudian disimpan dalam wadah yang dilapisi kantong plastik.</p><p>10. Obat dengan formulasi berbentuk inhaler atau aerosol harus dikeluarkan atau disemprotkan perlahan ke dalam air untuk mencegah tetesan obat memasuki udara. Cairan atau padatan inhaler yang dihasilkan dilarutkan ke dalam air lalu dibuang pada saluran pembuangan air (wastafel atau WC). Wadah inhaler maupun aerosol yang sudah kosong jangan dilubangi, digepengkan atau dibakar karena mudah meledak.</p><p><strong> </strong></p><p><strong>Referensi</strong> :</p><p>Kementerian Kesehatan RI. 2021. <em>Pedoman Pengelolaan Obat Rusak dan Kadaluwarsa di Fasilitas Pelayanan Kesehatan dan Rumah Tangga. </em>Jakarta : Direktorat Jenderal Kefarmasian dan Alat Kesehatan Kemenkes RI.</p><p> </p>                        </div>
+
+
+                        <!-- Footer artikel -->
+                        <div class="artikel-detail-footer">
+
+                            <div class="artikel-footer-line"></div>
+
+                            <div class="artikel-footer-meta">
+                                <span>
+                                    <i class="fa fa-user-o" aria-hidden="true"></i>
+                                    apt. Dian Rismawati, S.Farm                                </span>
+
+                                <span>
+                                    <i class="fa fa-building-o" aria-hidden="true"></i>
+                                    RS Jiwa Dr. Radjiman Wediodiningrat Lawang                                </span>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <!-- =====================================================
+                     SIDEBAR ARTIKEL LAIN
+                     ===================================================== -->
+                <div class="col-lg-4">
+
+                    <aside class="artikel-sidebar">
+
+                        <div class="artikel-sidebar-header">
+                            <span class="sidebar-eyebrow">
+                                INFORMASI
+                            </span>
+
+                            <h2>
+                                Artikel Lain
+                            </h2>
+
+                            <p>
+                                Baca informasi dan artikel lainnya dari
+                                Direktorat Jenderal Kesehatan Lanjutan.
+                            </p>
+                        </div>
+
+
+                        <div class="artikel-sidebar-list">
+
+                            
+                                <a
+                                    href="https://keslan.kemkes.go.id/view_artikel/4496/mengenal-diabetes-melitus-pada-kehamilan-dan-diabetes-melitus-gestasional"
+                                    class="artikel-sidebar-card">
+
+                                    <div class="artikel-sidebar-image">
+
+                                        <img
+                                            src="https://keslan.kemkes.go.id/img/bg-img/gambarartikel_1795141963_994295.jpg"
+                                            alt="Mengenal Diabetes Melitus pada Kehamilan dan Diabetes Melitus Gestasional "
+                                            loading="lazy">
+
+                                    </div>
+
+
+                                    <div class="artikel-sidebar-info">
+
+                                        <h3>
+                                            Mengenal Diabetes Melitus pada Kehamilan dan Diabetes Melitus&#8230;                                        </h3>
+
+                                        <span class="artikel-sidebar-link">
+                                            Baca selengkapnya
+                                            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                                        </span>
+
+                                    </div>
+
+                                </a>
+
+                            
+                                <a
+                                    href="https://keslan.kemkes.go.id/view_artikel/4495/akses-pelayanan-diabetes-untuk-semua-kenali-lebih-dini-dapatkan-pengobatan-yang-tepat-cegah-komplikasi"
+                                    class="artikel-sidebar-card">
+
+                                    <div class="artikel-sidebar-image">
+
+                                        <img
+                                            src="https://keslan.kemkes.go.id/img/bg-img/gambarartikel_1795141858_403846.jpg"
+                                            alt="Akses Pelayanan Diabetes untuk semua Kenali Lebih Dini dapatkan Pengobatan yang Tepat Cegah Komplikasi"
+                                            loading="lazy">
+
+                                    </div>
+
+
+                                    <div class="artikel-sidebar-info">
+
+                                        <h3>
+                                            Akses Pelayanan Diabetes untuk semua Kenali Lebih Dini&#8230;                                        </h3>
+
+                                        <span class="artikel-sidebar-link">
+                                            Baca selengkapnya
+                                            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                                        </span>
+
+                                    </div>
+
+                                </a>
+
+                            
+                                <a
+                                    href="https://keslan.kemkes.go.id/view_artikel/4494/waspadai-gejala-diabetes-sejak-dini"
+                                    class="artikel-sidebar-card">
+
+                                    <div class="artikel-sidebar-image">
+
+                                        <img
+                                            src="https://keslan.kemkes.go.id/img/bg-img/gambarartikel_1794879530_508674.png"
+                                            alt="Waspadai Gejala Diabetes Sejak Dini"
+                                            loading="lazy">
+
+                                    </div>
+
+
+                                    <div class="artikel-sidebar-info">
+
+                                        <h3>
+                                            Waspadai Gejala Diabetes Sejak Dini                                        </h3>
+
+                                        <span class="artikel-sidebar-link">
+                                            Baca selengkapnya
+                                            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                                        </span>
+
+                                    </div>
+
+                                </a>
+
+                            
+                                <a
+                                    href="https://keslan.kemkes.go.id/view_artikel/4493/kenali-glaukoma-sejak-dini-cegah-kebutaan-dengan-pemeriksaan-mata-rutin"
+                                    class="artikel-sidebar-card">
+
+                                    <div class="artikel-sidebar-image">
+
+                                        <img
+                                            src="https://keslan.kemkes.go.id/img/bg-img/gambarartikel_1794310108_566218.jpg"
+                                            alt="Kenali Glaukoma Sejak Dini Cegah Kebutaan dengan Pemeriksaan Mata Rutin"
+                                            loading="lazy">
+
+                                    </div>
+
+
+                                    <div class="artikel-sidebar-info">
+
+                                        <h3>
+                                            Kenali Glaukoma Sejak Dini Cegah Kebutaan dengan Pemeriksaan&#8230;                                        </h3>
+
+                                        <span class="artikel-sidebar-link">
+                                            Baca selengkapnya
+                                            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                                        </span>
+
+                                    </div>
+
+                                </a>
+
+                            
+                                <a
+                                    href="https://keslan.kemkes.go.id/view_artikel/4492/transfusi-darah-menyelamatkan-nyawa-dengan-manfaat-dan-risiko-yang-perlu-diketahui"
+                                    class="artikel-sidebar-card">
+
+                                    <div class="artikel-sidebar-image">
+
+                                        <img
+                                            src="https://keslan.kemkes.go.id/img/bg-img/gambarartikel_1794281259_958390.png"
+                                            alt="Transfusi Darah Menyelamatkan Nyawa dengan Manfaat dan Risiko yang Perlu Diketahui"
+                                            loading="lazy">
+
+                                    </div>
+
+
+                                    <div class="artikel-sidebar-info">
+
+                                        <h3>
+                                            Transfusi Darah Menyelamatkan Nyawa dengan Manfaat dan Risiko&#8230;                                        </h3>
+
+                                        <span class="artikel-sidebar-link">
+                                            Baca selengkapnya
+                                            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                                        </span>
+
+                                    </div>
+
+                                </a>
+
+                            
+                                <a
+                                    href="https://keslan.kemkes.go.id/view_artikel/4491/mengenal-cath-lab-teknologi-canggih-untuk-mendeteksi-dan-menangani-gangguan-jantung-serta-pembuluh-darah"
+                                    class="artikel-sidebar-card">
+
+                                    <div class="artikel-sidebar-image">
+
+                                        <img
+                                            src="https://keslan.kemkes.go.id/img/bg-img/gambarartikel_1794281182_862276.png"
+                                            alt="Mengenal Cath Lab Teknologi Canggih untuk Mendeteksi dan Menangani Gangguan Jantung serta Pembuluh Darah"
+                                            loading="lazy">
+
+                                    </div>
+
+
+                                    <div class="artikel-sidebar-info">
+
+                                        <h3>
+                                            Mengenal Cath Lab Teknologi Canggih untuk Mendeteksi dan&#8230;                                        </h3>
+
+                                        <span class="artikel-sidebar-link">
+                                            Baca selengkapnya
+                                            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                                        </span>
+
+                                    </div>
+
+                                </a>
+
+                            
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </div>
+
+
+        
+    </div>
+</div>    <footer class="footer-modern">
+
+  <!-- Maskot -->
+  <a
+    href="https://keslan.kemkes.go.id/pusatbantuan"
+    aria-label="Pusat Bantuan">
+    <img
+      src="https://keslan.kemkes.go.id/img/maskot.png"
+      class="footer-modern__maskot"
+      alt="Maskot Kementerian Kesehatan">
+  </a>
+
+  <!-- Footer Main -->
+  <div class="footer-modern__main">
+
+    <div class="container">
+
+      <div class="row">
+
+        <!-- Logo & Contact -->
+        <div class="col-lg-5 col-md-6">
+
+          <img
+            src="https://keslan.kemkes.go.id/img/logo putih.png"
+            class="footer-modern__logo"
+            alt="Direktorat Jenderal Kesehatan Lanjutan">
+
+
+          <!-- Address -->
+          <div class="footer-modern__address">
+
+            <span class="footer-modern__icon">
+
+              <svg
+                xmlns="https://www.w3.org/2000/svg"
+                viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                  clip-rule="evenodd"></path>
+              </svg>
+
+            </span>
+
+            <span>
+              Jl. HR. Rasuna Said Blok X-5 Kav. 4 - 9,
+              RT.1/RW.2, Kuningan, Kel. Kuningan Timur,
+              Kec. Setiabudi, Kota Jakarta Selatan,
+              Daerah Khusus Ibukota Jakarta 12950.
+            </span>
+
+          </div>
+
+          <!-- Email -->
+          <div class="footer-modern__email">
+
+            <span class="footer-modern__icon">
+              <svg
+                xmlns="https://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                aria-hidden="true">
+                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+              </svg>
+            </span>
+
+            <span>
+              <span href="mailto:humas.keslan@kemkes.go.id">
+                <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1078657d71633e7b75637c717e507b757d7b75633e777f3e7974">[email&#160;protected]</a>
+              </span>
+              <br>
+              <span href="mailto:humas.keslan@gmail.com">
+                <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bdd5c8d0dcce93d6d8ced1dcd3fddad0dcd4d193ded2d0">[email&#160;protected]</a>
+              </span>
+            </span>
+
+          </div>
+
+
+          <!-- Halo Kemenkes -->
+          <div class="footer-modern__email">
+
+            <span class="footer-modern__icon">
+              <svg
+                xmlns="https://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                aria-hidden="true">
+                <path d="M3.5 2.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a1.5 1.5 0 01-1.5 1.5A14.5 14.5 0 012 4a1.5 1.5 0 011.5-1.5z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </span>
+
+            <span>
+              <strong>Halo Kemenkes</strong><br>
+              <span href="tel:1500567">1500-567</span>
+            </span>
+
+          </div>
+
+
+          <!-- WhatsApp Kemenkes -->
+          <div class="footer-modern__email">
+
+            <span class="footer-modern__icon">
+              <svg
+                xmlns="https://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path
+                  d="M20.5 11.7a8.5 8.5 0 01-12.6 7.4L3 20.5l1.4-4.7A8.5 8.5 0 1120.5 11.7z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <path
+                  d="M8.2 7.8c-.3.5-.5.9-.4 1.4.2 1.1 1.5 3 2.8 4 1 .8 2.2 1.3 3 1.4.6.1 1.1-.3 1.5-.8l.5-.7-2-1-0.8.8c-.9-.3-2-1.3-2.4-2.2l.6-.8-1-2-0.8-.1z"
+                  fill="currentColor" />
+              </svg>
+            </span>
+
+            <span>
+              <strong>WhatsApp Kemenkes</strong><br>
+              <span
+                href="https://wa.me/6281110500567"
+                target="_blank"
+                rel="noopener noreferrer">
+                0811-10-500-567
+              </span>
+            </span>
+
+          </div>
+
+          <!-- Social Media -->
+
+          <div class="footer-modern__social">
+
+            <!-- YouTube -->
+
+            <a
+              href="https://www.youtube.com/channel/UCj_NnsqEVURJycqjWzVpRSA"
+              class="footer-modern__social-btn"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube"> <svg
+                xmlns="https://www.w3.org/2000/svg"
+                viewBox="0 0 24 24">
+                <path d="M21.8 8s-.2-1.5-.8-2.1c-.8-.8-1.6-.8-2-0.9C16.3 5 12 5 12 5s-4.3 0-7 .1c-.4 0-1.2.1-2 .9C2.4 6.5 2.2 8 2.2 8S2 9.6 2 11.1v1.8C2 14.4 2.2 16 2.2 16s.2 1.5.8 2.1c.8.8 1.8.8 2.3.9 1.7.1 6.7.1 6.7.1s4.3 0 7-.1c.4 0 1.2-.1 2-.9.6-.6.8-2.1.8-2.1s.2-1.6.2-3.1v-1.8C22 9.6 21.8 8 21.8 8zM9.8 14.7V9.3l5 2.7-5 2.7z" />
+              </svg> </a>
+
+            <!-- Instagram -->
+            <a
+              href="https://www.instagram.com/kemenkes_ri/"
+              class="footer-modern__social-btn"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram Kementerian Kesehatan RI">
+
+              <svg
+                xmlns="https://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                aria-hidden="true">
+
+                <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.25-3.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z" />
+
+              </svg>
+            </a>
+
+            <!-- Facebook -->
+
+            <a
+              href="https://www.facebook.com/ditjen.keslan"
+              class="footer-modern__social-btn"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"> <svg
+                xmlns="https://www.w3.org/2000/svg"
+                viewBox="0 0 24 24">
+                <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H8v-3h2.4V9.5c0-2.4 1.4-3.8 3.5-3.8 1 0 2 .1 2 .1v2.3h-1.1c-1.1 0-1.4.7-1.4 1.3V12H16l-.4 3h-2.8v7A10 10 0 0 0 22 12" />
+              </svg> </a>
+
+            <!-- X -->
+
+            <a
+              href="https://x.com/DitjenKeslan?s=20"
+              class="footer-modern__social-btn"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="X / Twitter"> <svg
+                xmlns="https://www.w3.org/2000/svg"
+                viewBox="0 0 24 24">
+                <path d="M18.244 2H21l-6.43 7.36L21 22h-5.975l-4.676-6.515L5.123 22H2.36l6.86-7.84L2.36 2h6.094l4.228 6.02L18.244 2zM17.2 20.3l1.5-1.67L7.17 4.3H5.54l11.66 16z" />
+              </svg> </a>
+
+          </div>
+
+
+        </div>
+
+        <!-- Satuan Kerja -->
+        <div class="col-lg-5 col-md-6">
+
+          <h4 class="footer-modern__title">
+            Satuan Kerja
+          </h4>
+
+          <ul class="footer-modern__links">
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/profil/satker/Sekretariat Direktorat Jenderal Kesehatan Lanjutan">
+                Sekretariat Direktorat Jenderal Kesehatan Lanjutan
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/profil/satker/Direktorat Pelayanan Klinis">
+                Direktorat Pelayanan Klinis
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/profil/satker/Direktorat Pengembangan Pelayanan Kesehatan Rujukan">
+                Direktorat Pengembangan Pelayanan Kesehatan Rujukan
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/profil/satker/Direktorat Tata Kelola Pelayanan Kesehatan Rujukan">
+                Direktorat Tata Kelola Pelayanan Kesehatan Rujukan
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/profil/satker/Direktorat Fasilitas Pelayanan Kesehatan Rujukan">
+                Direktorat Fasilitas Pelayanan Kesehatan Rujukan
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/profil/satker/Direktorat Mutu Pelayanan Kesehatan Rujukan">
+                Direktorat Mutu Pelayanan Kesehatan Rujukan
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/upt">
+                Unit Pelaksana Teknis Ditjen Kesehatan Lanjutan
+              </a>
+            </li>
+
+          </ul>
+
+        </div>
+
+        <!-- Tautan Cepat -->
+        <div class="col-lg-2 col-md-12">
+
+          <h4 class="footer-modern__title">
+            Tautan Cepat
+          </h4>
+
+          <ul class="footer-modern__links">
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/">
+                Beranda
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/profil">
+                Profil
+              </a>
+            </li>
+
+            <li>
+              <a href="#">
+                Kebijakan
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/contact">
+                Kontak
+              </a>
+            </li>
+
+            <li>
+              <a href="https://keslan.kemkes.go.id/pusatbantuan">
+                FAQ
+              </a>
+            </li>
+
+          </ul>
+
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+
+          <!-- Statistik Pengunjung -->
+          <div class="footer-statistik-pengunjung">
+            <span>
+              Total pengunjung: <strong>9.401.197</strong>
+            </span>
+          </div>
+
+        </div>
+
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Copyright -->
+  <div class="footer-modern__copyright">
+
+    <i
+      class="fa fa-copyright"
+      aria-hidden="true"></i>
+
+    2011-2026 Direktorat Jenderal Kesehatan Lanjutan -
+    Kementerian Kesehatan Republik Indonesia
+
+  </div>
+
+</footer>
+
+
+<!-- Accessibility -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script
+  src="https://cdn.jsdelivr.net/npm/sienna-accessibility@latest/dist/sienna-accessibility.umd.js"
+  defer>
+</script>
+
+<script
+  src="https://cdn.jsdelivr.net/npm/sweetalert2@11">
+</script>
+    <!-- Optional JavaScript -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/js/bootstrap-select.min.js" integrity="sha512-yDlE7vpGDP7o2eftkCiPZ+yuUyEcaBwoJoIhdXv71KZWugFqEphIS3PU60lEkFaz8RxaVsMpSvQxMBaKVwA5xg==" crossorigin="anonymous"></script>
+    <script src="https://keslan.kemkes.go.id/js/active.js"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b4a4317f815f5c',t:'MTc5NzQ5NzAxOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b4a4317f815f5c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+
+</html>

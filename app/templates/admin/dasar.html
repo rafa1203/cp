@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block judul %}Admin{% endblock %} · EcoDrop Terpadu</title>
+<style>
+  :root {
+    --merek: #0f766e; --merek-tua: #115e59; --merek-muda: #ccfbf1;
+    --teks: #1c2b2a; --redup: #5b6b69; --garis: #dde5e3; --latar: #f5f8f7; --kartu: #fff;
+    --galat: #b42318; --galat-muda: #fee4e2; --peringatan: #8a5a00; --peringatan-muda: #fff3d1;
+    --berhasil: #067647; --berhasil-muda: #dcfae6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--teks); background: var(--latar); }
+  a { color: var(--merek); }
+  header { background: var(--kartu); border-bottom: 1px solid var(--garis); }
+  .bar { max-width: 1120px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .merek { font-weight: 800; letter-spacing: -.2px; color: var(--teks); text-decoration: none; }
+  .merek span { color: var(--merek); }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+  nav a { padding: 6px 12px; border-radius: 8px; text-decoration: none; color: var(--redup); font-weight: 600; }
+  nav a.aktif, nav a:hover { background: var(--merek-muda); color: var(--merek-tua); }
+  .akun { display: flex; align-items: center; gap: 10px; color: var(--redup); font-size: 14px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -.3px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .sub { color: var(--redup); margin: 0 0 20px; }
+  .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 18px; }
+  .angka { font-size: 28px; font-weight: 800; letter-spacing: -.5px; }
+  .ket { color: var(--redup); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--garis); vertical-align: top; }
+  th { color: var(--redup); font-weight: 600; font-size: 13px; }
+  td.kanan, th.kanan { text-align: right; font-variant-numeric: tabular-nums; }
+  .lencana { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #eef2f1; color: var(--redup); }
+  .lencana.asli, .lencana.ok { background: var(--berhasil-muda); color: var(--berhasil); }
+  .lencana.tiruan, .lencana.diubah, .lencana.baru, .lencana.peringatan { background: var(--peringatan-muda); color: var(--peringatan); }
+  .lencana.nonaktif, .lencana.galat { background: var(--galat-muda); color: var(--galat); }
+  .pesan { padding: 10px 14px; border-radius: 10px; margin-bottom: 18px; font-weight: 600; }
+  .pesan.berhasil { background: var(--berhasil-muda); color: var(--berhasil); }
+  .pesan.peringatan { background: var(--peringatan-muda); color: var(--peringatan); }
+  .pesan.galat { background: var(--galat-muda); color: var(--galat); }
+  .pesan ul { margin: 4px 0 0; padding-left: 20px; font-weight: 500; }
+  form.baris { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--redup); margin-bottom: 4px; }
+  input[type=text], input[type=password], input[type=search], select, textarea {
+    font: inherit; padding: 8px 10px; border: 1px solid #c5d1ce; border-radius: 8px; background: #fff; color: var(--teks); width: 100%;
+  }
+  input:focus, select:focus { outline: 2px solid var(--merek); outline-offset: 1px; }
+  .isian { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .isian .lebar { grid-column: 1 / -1; }
+  button, .tombol {
+    font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--merek);
+    background: var(--merek); color: #fff; cursor: pointer; text-decoration: none; display: inline-block;
+  }
+  button:hover, .tombol:hover { background: var(--merek-tua); }
+  button.kedua, .tombol.kedua { background: #fff; color: var(--merek); }
+  button.bahaya { background: #fff; color: var(--galat); border-color: #f1a9a2; }
+  button.tautan { background: none; border: 0; color: var(--redup); padding: 0; font-weight: 600; }
+  .aksi { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .batang { height: 8px; background: #eef2f1; border-radius: 99px; overflow: hidden; min-width: 80px; }
+  .batang > div { height: 100%; background: var(--merek); }
+  .halaman { display: flex; gap: 6px; align-items: center; margin-top: 14px; color: var(--redup); }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  pre { white-space: pre-wrap; background: #f0f4f3; padding: 12px; border-radius: 8px; }
+  @media (max-width: 640px) { .sembunyi-hp { display: none; } }
+</style>
+</head>
+<body>
+{% if admin %}
+<header>
+  <div class="bar">
+    <a class="merek" href="/admin">EcoDrop <span>Admin</span></a>
+    <nav>
+      <a href="/admin" class="{{ 'aktif' if menu_aktif == 'ringkasan' }}">Ringkasan</a>
+      <a href="/admin/statistik" class="{{ 'aktif' if menu_aktif == 'statistik' }}">Statistik</a>
+      <a href="/admin/lokasi" class="{{ 'aktif' if menu_aktif == 'lokasi' }}">Lokasi setor</a>
+      <a href="/admin/pengetahuan" class="{{ 'aktif' if menu_aktif == 'pengetahuan' }}">Basis pengetahuan</a>
+    </nav>
+    <div class="akun">
+      <span>{{ admin }}</span>
+      <form method="post" action="/admin/keluar"><button class="kedua" type="submit">Keluar</button></form>
+    </div>
+  </div>
+</header>
+{% endif %}
+<main>
+  {% if pesan %}<div class="pesan {{ pesan[0] }}" role="status">{{ pesan[1] }}</div>{% endif %}
+  {% block isi %}{% endblock %}
+</main>
+</body>
+</html>

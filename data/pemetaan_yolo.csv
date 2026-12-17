@@ -1,0 +1,52 @@
+kelas_yolo,kode_jenis,sumber,alasan
+plastik,AN05,tabel_4_2,
+plastik,AN06,tabel_4_2,
+plastik,AN07,tabel_4_2,
+plastik,AN10,tabel_4_2,
+plastik,AN11,tabel_4_2,
+plastik,RS05,tabel_4_2,
+plastik,RS06,tabel_4_2,
+plastik,RS07,tabel_4_2,
+plastik,B304,tabel_4_2,
+plastik,B305,tabel_4_2,
+plastik,AN08,tambahan,Botol sampo/sabun/deterjen berbahan plastik; perlu dibedakan dari kemasan pembersih B305.
+plastik,AN09,tambahan,"Wadah plastik keras (kotak makan, ember, baskom)."
+plastik,B309,tambahan,Botol oli berbahan plastik; B3 agar tidak salah diarahkan ke bank sampah.
+plastik,EK02,tambahan,Charger berbadan plastik; elektronik tidak punya kelas YOLO sendiri.
+plastik,EK04,tambahan,Earphone dan headset berbadan plastik.
+plastik,EK07,tambahan,"Remote, mouse, dan keyboard berbadan plastik."
+plastik,LN02,tambahan,Obat dalam botol plastik atau blister; tujuannya TPS dengan arahan apotek.
+kertas_kardus,AN01,tabel_4_2,
+kertas_kardus,AN02,tabel_4_2,
+kertas_kardus,AN03,tabel_4_2,
+kertas_kardus,AN18,tabel_4_2,
+kertas_kardus,RS04,tabel_4_2,
+kertas_kardus,AN04,tambahan,"Kertas karton dan duplex (kotak sepatu, kotak pasta gigi)."
+logam,AN12,tabel_4_2,
+logam,AN14,tabel_4_2,
+logam,B302,tabel_4_2,
+logam,B303,tabel_4_2,
+logam,B306,tabel_4_2,
+logam,EK01,tabel_4_2,Tafsiran 'barang elektronik berbahan logam'.
+logam,EK03,tabel_4_2,Tafsiran 'barang elektronik berbahan logam'.
+logam,EK05,tabel_4_2,Tafsiran 'barang elektronik berbahan logam'.
+logam,EK06,tabel_4_2,Tafsiran 'barang elektronik berbahan logam'.
+logam,EK07,tabel_4_2,Tafsiran 'barang elektronik berbahan logam'.
+logam,EB02,tabel_4_2,Tafsiran 'barang elektronik berbahan logam'.
+logam,EB03,tabel_4_2,Tafsiran 'barang elektronik berbahan logam'.
+logam,EB04,tabel_4_2,Tafsiran 'barang elektronik berbahan logam'.
+logam,AN13,tambahan,Kaleng makanan dan susu.
+logam,AN15,tambahan,"Aluminium, tembaga, dan kuningan bekas."
+logam,B304,tambahan,Obat nyamuk semprot berupa kaleng aerosol.
+kaca,AN16,tabel_4_2,
+kaca,AN17,tabel_4_2,
+kaca,B301,tabel_4_2,
+kaca,B308,tabel_4_2,
+kaca,RS09,tabel_4_2,
+kaca,LN02,tambahan,Botol sirup obat dari kaca.
+organik,OR01,tabel_4_2,
+organik,OR02,tabel_4_2,
+organik,OR03,tabel_4_2,
+organik,OR04,tabel_4_2,
+organik,OR05,tabel_4_2,
+organik,LN01,tabel_4_2,

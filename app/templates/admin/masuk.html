@@ -1,0 +1,27 @@
+{% extends "admin/dasar.html" %}
+{% block judul %}Masuk{% endblock %}
+{% block isi %}
+<div style="max-width: 400px; margin: 48px auto;">
+  <h1>Admin EcoDrop Terpadu</h1>
+  <p class="sub">Halaman ini hanya untuk tim pengelola. Warga memakai aplikasi tanpa akun.</p>
+  {% if not aktif %}
+  <div class="pesan peringatan">
+    Login admin belum diaktifkan. Jalankan <code>python scripts/buat_sandi_admin.py --tulis-env</code>
+    dari folder <code>backend/</code>, lalu nyalakan ulang server.
+  </div>
+  {% else %}
+  {% if galat %}<div class="pesan galat" role="alert">{{ galat }}</div>{% endif %}
+  <form class="kartu" method="post" action="/admin/masuk">
+    <div style="margin-bottom: 14px;">
+      <label for="nama">Nama</label>
+      <input type="text" id="nama" name="nama" autocomplete="username" required autofocus>
+    </div>
+    <div style="margin-bottom: 18px;">
+      <label for="sandi">Sandi</label>
+      <input type="password" id="sandi" name="sandi" autocomplete="current-password" required>
+    </div>
+    <button type="submit" style="width: 100%;">Masuk</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

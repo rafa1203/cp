@@ -1,0 +1,94 @@
+{% extends "admin/dasar.html" %}
+{% block judul %}Statistik{% endblock %}
+{% set menu_aktif = 'statistik' %}
+{% block isi %}
+<h1>Statistik pemakaian</h1>
+<p class="sub">Yang dicatat hanya endpoint, waktu respons, kode jenis, dan status. Foto, teks kondisi, koordinat, dan alamat pengguna tidak disimpan.</p>
+
+<div class="aksi" style="margin-bottom: 18px;">
+  {% for kunci, label in pilihan_rentang.items() %}
+  <a class="tombol {{ '' if kunci == rentang else 'kedua' }}" href="/admin/statistik?rentang={{ kunci }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if not ringkasan %}
+<div class="pesan peringatan">Statistik tidak aktif (STATISTIK_AKTIF=false atau basis data admin tidak bisa dibuka).</div>
+{% else %}
+{% set jumlah_pindai = (ringkasan.per_endpoint|selectattr('endpoint', 'equalto', '/pindai')|map(attribute='jumlah')|first) or 0 %}
+{% set jumlah_saran = ringkasan.saran_per_sumber.values()|sum %}
+<div class="grid">
+  <div class="kartu"><div class="ket">Pindai</div><div class="angka">{{ jumlah_pindai|ribuan }}</div></div>
+  <div class="kartu"><div class="ket">Objek dikenali</div><div class="angka">{{ ringkasan.jumlah_objek|ribuan }}</div>
+    <div class="ket">{{ ringkasan.status_identifikasi.get('terpilih', 0) }} otomatis, {{ ringkasan.status_identifikasi.get('perlu_konfirmasi', 0) }} perlu konfirmasi</div></div>
+  <div class="kartu"><div class="ket">Saran</div><div class="angka">{{ jumlah_saran|ribuan }}</div>
+    <div class="ket">{{ ringkasan.saran_per_sumber.get('rag', 0) }} ditulis AI, {{ ringkasan.saran_per_sumber.get('tabel', 0) }} dari tabel, {{ ringkasan.saran_berkondisi }} dengan kondisi</div></div>
+  <div class="kartu"><div class="ket">Semua permintaan aplikasi</div><div class="angka">{{ ringkasan.jumlah_permintaan|ribuan }}</div></div>
+</div>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));">
+  <div class="kartu">
+    <h2>Jenis yang paling sering dikenali</h2>
+    {% if ringkasan.jenis_teratas %}
+    {% set terbanyak = ringkasan.jenis_teratas[0][1] %}
+    <table>
+      {% for kode, jumlah in ringkasan.jenis_teratas %}
+      <tr>
+        <td><code>{{ kode }}</code> {{ nama_jenis.get(kode, '') }}</td>
+        <td style="width: 30%;"><div class="batang"><div style="width: {{ (100 * jumlah / terbanyak)|round|int }}%;"></div></div></td>
+        <td class="kanan">{{ jumlah }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="ket">Belum ada data.</p>{% endif %}
+  </div>
+  <div class="kartu">
+    <h2>Waktu respons server</h2>
+    {% if ringkasan.per_endpoint %}
+    <table>
+      <tr><th>Endpoint</th><th class="kanan">Jumlah</th><th class="kanan">Gagal</th><th class="kanan">Rata-rata</th><th class="kanan">Terlama</th></tr>
+      {% for e in ringkasan.per_endpoint %}
+      <tr>
+        <td><code>{{ e.endpoint }}</code></td>
+        <td class="kanan">{{ e.jumlah }}</td>
+        <td class="kanan">{{ e.gagal }}</td>
+        <td class="kanan">{{ '%.2f'|format(e.rata_ms / 1000)|replace('.', ',') }} dtk</td>
+        <td class="kanan">{{ '%.2f'|format(e.maks_ms / 1000)|replace('.', ',') }} dtk</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="ket">Belum ada data.</p>{% endif %}
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));">
+  <div class="kartu">
+    <h2>Pindai per hari</h2>
+    {% if ringkasan.per_hari %}
+    {% set puncak = ringkasan.per_hari|map(attribute=1)|max %}
+    <table>
+      {% for hari, jumlah in ringkasan.per_hari %}
+      <tr><td>{{ hari }}</td>
+        <td style="width: 55%;"><div class="batang"><div style="width: {{ (100 * jumlah / puncak)|round|int }}%;"></div></div></td>
+        <td class="kanan">{{ jumlah }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="ket">Belum ada data.</p>{% endif %}
+  </div>
+  <div class="kartu">
+    <h2>Hasil rekomendasi lokasi</h2>
+    {% if ringkasan.rekomendasi_per_status %}
+    <table>
+      {% for status, jumlah in ringkasan.rekomendasi_per_status.items() %}
+      <tr><td>{{ status|replace('_', ' ') }}</td><td class="kanan">{{ jumlah }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="ket">Belum ada data.</p>{% endif %}
+  </div>
+</div>
+
+<form method="post" action="/admin/statistik/hapus" class="aksi">
+  <button class="bahaya" type="submit">Hapus semua statistik</button>
+  <span class="ket">Misalnya setelah uji coba, sebelum pameran dimulai.</span>
+</form>
+{% endif %}
+{% endblock %}

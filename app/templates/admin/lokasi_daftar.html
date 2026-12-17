@@ -1,0 +1,62 @@
+{% extends "admin/dasar.html" %}
+{% block judul %}Lokasi setor{% endblock %}
+{% set menu_aktif = 'lokasi' %}
+{% block isi %}
+<div class="aksi" style="justify-content: space-between;">
+  <div>
+    <h1>Lokasi setor</h1>
+    <p class="sub">Data asli EcoDrop tidak ditimpa. Perubahan admin disimpan terpisah dan langsung dipakai /rekomendasi.</p>
+  </div>
+  <a class="tombol" href="/admin/lokasi/baru">Tambah lokasi</a>
+</div>
+
+<div class="aksi" style="margin-bottom: 14px;">
+  {% for kode, label in label_status.items() %}
+  <a class="lencana {{ kode }}" href="/admin/lokasi?status={{ kode }}">{{ label }}: {{ jumlah_status[kode]|ribuan }}</a>
+  {% endfor %}
+</div>
+
+<form class="kartu baris" method="get" action="/admin/lokasi">
+  <div style="flex: 2; min-width: 200px;"><label for="q">Cari</label>
+    <input type="search" id="q" name="q" value="{{ saringan.q }}" placeholder="Nama, id, alamat, kelurahan, kecamatan"></div>
+  <div style="flex: 1; min-width: 160px;"><label for="jenis">Jenis lokasi</label>
+    <select id="jenis" name="jenis"><option value="">Semua</option>
+      {% for kode, label in label_jenis_lokasi.items() %}<option value="{{ kode.value }}" {{ 'selected' if saringan.jenis == kode.value }}>{{ label }}</option>{% endfor %}
+    </select></div>
+  <div style="flex: 1; min-width: 160px;"><label for="kota">Kota</label>
+    <select id="kota" name="kota"><option value="">Semua</option>
+      {% for k in daftar_kota %}<option {{ 'selected' if saringan.kota == k }}>{{ k }}</option>{% endfor %}
+    </select></div>
+  <div style="flex: 1; min-width: 130px;"><label for="status">Status</label>
+    <select id="status" name="status"><option value="">Semua</option>
+      {% for kode, label in label_status.items() %}<option value="{{ kode }}" {{ 'selected' if saringan.status == kode }}>{{ label }}</option>{% endfor %}
+    </select></div>
+  <button type="submit">Terapkan</button>
+</form>
+
+<div class="kartu">
+  <p class="ket" style="margin-top: 0;">{{ jumlah|ribuan }} lokasi</p>
+  <table>
+    <tr><th>Id</th><th>Nama</th><th class="sembunyi-hp">Jenis</th><th class="sembunyi-hp">Kecamatan, kota</th><th>Status</th></tr>
+    {% for b in baris %}
+    <tr>
+      <td><a href="/admin/lokasi/{{ b.titik.id }}"><code>{{ b.titik.id }}</code></a></td>
+      <td>{{ b.titik.nama }}</td>
+      <td class="sembunyi-hp">{{ label_jenis_lokasi[b.titik.jenis_lokasi] }}</td>
+      <td class="sembunyi-hp">{{ b.titik.kecamatan }}, {{ b.titik.kota }}</td>
+      <td><span class="lencana {{ b.status }}">{{ label_status[b.status] }}</span></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="ket">Tidak ada lokasi yang cocok.</td></tr>
+    {% endfor %}
+  </table>
+  {% if jumlah_halaman > 1 %}
+  {% set dasar_url = '/admin/lokasi?q=' ~ saringan.q|urlencode ~ '&jenis=' ~ saringan.jenis ~ '&kota=' ~ saringan.kota|urlencode ~ '&status=' ~ saringan.status %}
+  <div class="halaman">
+    {% if halaman > 1 %}<a class="tombol kedua" href="{{ dasar_url }}&halaman={{ halaman - 1 }}">Sebelumnya</a>{% endif %}
+    <span>Halaman {{ halaman }} dari {{ jumlah_halaman }}</span>
+    {% if halaman < jumlah_halaman %}<a class="tombol kedua" href="{{ dasar_url }}&halaman={{ halaman + 1 }}">Berikutnya</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

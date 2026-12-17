@@ -1,0 +1,62 @@
+{% extends "admin/dasar.html" %}
+{% block judul %}{{ baris.titik.nama if baris else 'Lokasi baru' }}{% endblock %}
+{% set menu_aktif = 'lokasi' %}
+{% block isi %}
+<p><a href="/admin/lokasi">&larr; Semua lokasi</a></p>
+{% if baris %}
+<h1>{{ baris.titik.nama }}</h1>
+<p class="sub"><code>{{ baris.titik.id }}</code> · <span class="lencana {{ baris.status }}">{{ label_status[baris.status] }}</span>
+  {% if baris.ubahan %} · terakhir diubah {{ baris.ubahan.diubah|waktu }} oleh {{ baris.ubahan.oleh }}{% endif %}
+  · <a href="https://www.google.com/maps?q={{ baris.titik.lat }},{{ baris.titik.lon }}" target="_blank" rel="noopener noreferrer">Lihat di Google Maps</a></p>
+{% else %}
+<h1>Lokasi baru</h1>
+<p class="sub">Lokasi baru mendapat id berawalan ADM dan langsung dipakai /rekomendasi.</p>
+{% endif %}
+
+{% if galat %}
+<div class="pesan galat" role="alert">Periksa kembali isian berikut:<ul>{% for g in galat %}<li>{{ g }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<form class="kartu" method="post" action="{{ '/admin/lokasi/' ~ baris.titik.id if baris else '/admin/lokasi/baru' }}">
+  <div class="isian">
+    <div class="lebar"><label for="nama">Nama</label><input type="text" id="nama" name="nama" value="{{ isian.nama or '' }}" required maxlength="200"></div>
+    <div><label for="jenis_lokasi">Jenis lokasi</label>
+      <select id="jenis_lokasi" name="jenis_lokasi" required>
+        {% for kode, label in label_jenis_lokasi.items() %}<option value="{{ kode.value }}" {{ 'selected' if isian.jenis_lokasi == kode.value }}>{{ label }}</option>{% endfor %}
+      </select></div>
+    <div><label for="kota">Kota</label>
+      <select id="kota" name="kota" required>
+        {% for k in daftar_kota %}<option {{ 'selected' if isian.kota == k }}>{{ k }}</option>{% endfor %}
+      </select></div>
+    <div><label for="kecamatan">Kecamatan</label><input type="text" id="kecamatan" name="kecamatan" value="{{ isian.kecamatan or '' }}" required maxlength="100"></div>
+    <div><label for="kelurahan">Kelurahan</label><input type="text" id="kelurahan" name="kelurahan" value="{{ isian.kelurahan or '' }}" maxlength="100"></div>
+    <div class="lebar"><label for="alamat">Alamat</label><input type="text" id="alamat" name="alamat" value="{{ isian.alamat or '' }}" maxlength="300"></div>
+    <div><label for="latitude">Latitude</label><input type="text" id="latitude" name="latitude" value="{{ isian.latitude or '' }}" required inputmode="decimal" placeholder="-6.2088"></div>
+    <div><label for="longitude">Longitude</label><input type="text" id="longitude" name="longitude" value="{{ isian.longitude or '' }}" required inputmode="decimal" placeholder="106.8456"></div>
+    <div><label for="akurasi">Akurasi koordinat</label>
+      <select id="akurasi" name="akurasi">
+        {% for a in daftar_akurasi %}<option value="{{ a.value }}" {{ 'selected' if isian.akurasi == a.value }}>{{ a.value }}</option>{% endfor %}
+      </select></div>
+    <div><label for="jam_buka">Jam buka</label><input type="text" id="jam_buka" name="jam_buka" value="{{ isian.jam_buka or '' }}" maxlength="100" placeholder="Senin–Jumat 08.00–15.00"></div>
+    <div class="lebar"><label for="keterangan">Keterangan</label><input type="text" id="keterangan" name="keterangan" value="{{ isian.keterangan or '' }}" maxlength="300"></div>
+  </div>
+  <p class="ket">Koordinat harus berada di lima kota administrasi DKI Jakarta. Salin dari Google Maps: klik kanan titiknya, lalu klik angka koordinat.</p>
+  <button type="submit">{{ 'Simpan perubahan' if baris else 'Tambah lokasi' }}</button>
+</form>
+
+{% if baris %}
+<div class="kartu aksi">
+  {% if baris.status == 'nonaktif' %}
+  <form method="post" action="/admin/lokasi/{{ baris.titik.id }}/aktifkan"><button class="kedua" type="submit">Aktifkan kembali</button></form>
+  {% else %}
+  <form method="post" action="/admin/lokasi/{{ baris.titik.id }}/nonaktifkan"><button class="bahaya" type="submit">Nonaktifkan</button></form>
+  {% endif %}
+  {% if baris.ubahan %}
+  <form method="post" action="/admin/lokasi/{{ baris.titik.id }}/kembalikan">
+    <button class="kedua" type="submit">{{ 'Hapus lokasi baru ini' if baris.ubahan.baru else 'Kembalikan ke data asli' }}</button>
+  </form>
+  {% endif %}
+  <span class="ket">Lokasi nonaktif tidak direkomendasikan, misalnya bank sampah yang sudah tutup.</span>
+</div>
+{% endif %}
+{% endblock %}

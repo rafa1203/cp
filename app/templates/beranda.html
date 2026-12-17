@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoDrop Terpadu · Server</title>
+<style>
+  :root {
+    --merek: #0b6a6c; --merek-muda: #d7f0ee; --teks: #15211f; --redup: #56625e;
+    --garis: #dbe3e0; --latar: #f2f5f3; --kartu: #fff;
+    --peringatan: #8a5a00; --peringatan-muda: #fff3d1; --berhasil: #067647; --berhasil-muda: #dcfae6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--teks); background: var(--latar); }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 20px 56px; }
+  .merek { font-weight: 800; font-size: 28px; letter-spacing: -.5px; margin: 0; }
+  .merek span { color: var(--merek); }
+  .sub { color: var(--redup); margin: 6px 0 28px; max-width: 56ch; }
+  .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .alamat { display: block; font: 600 17px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--merek-muda); color: var(--merek); padding: 10px 12px; border-radius: 10px; word-break: break-all; user-select: all; }
+  .ket { color: var(--redup); font-size: 13px; margin: 8px 0 0; }
+  ul.modul { list-style: none; margin: 0; padding: 0; }
+  ul.modul li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--garis); }
+  ul.modul li:last-child { border-bottom: 0; }
+  .lencana { flex: none; padding: 1px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #eef2f1; color: var(--redup); align-self: center; }
+  .lencana.asli { background: var(--berhasil-muda); color: var(--berhasil); }
+  .lencana.tiruan, .lencana.nonaktif { background: var(--peringatan-muda); color: var(--peringatan); }
+  .angka { display: flex; gap: 28px; margin: 0 0 4px; }
+  .angka b { display: block; font-size: 24px; letter-spacing: -.4px; }
+  .angka span { color: var(--redup); font-size: 13px; }
+  nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0; }
+  nav a { padding: 9px 16px; border-radius: 10px; border: 1px solid var(--garis); background: var(--kartu); color: var(--merek); font-weight: 600; text-decoration: none; }
+  nav a:hover { background: var(--merek-muda); }
+  footer { color: var(--redup); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="merek">Eco<span>Drop</span> Terpadu</p>
+  <p class="sub">Server aplikasi pengelolaan sampah di DKI Jakarta: mengenali sampah di foto, menyarankan cara menanganinya, dan menunjukkan lokasi setor terdekat.</p>
+
+  <section class="kartu">
+    <h2>Alamat server untuk aplikasi Android</h2>
+    <code class="alamat">{{ alamat }}</code>
+    <p class="ket">Di aplikasi, ketuk ikon server di layar awal, tempel alamat ini, lalu ketuk Periksa.</p>
+  </section>
+
+  <section class="kartu">
+    <h2>Status modul</h2>
+    <ul class="modul">
+      {% for nama, status, keterangan in modul %}
+      <li><span>{{ nama }}</span><span class="lencana {{ status.value }}">{{ keterangan }}</span></li>
+      {% endfor %}
+    </ul>
+    {% if not rag_aktif %}
+    <p class="ket">Selama RAG tidak aktif, teks saran diambil dari catatan tabel 58 jenis.</p>
+    {% endif %}
+  </section>
+
+  <section class="kartu">
+    <div class="angka">
+      <div><b>{{ jumlah_jenis }}</b><span>jenis sampah</span></div>
+      <div><b>{{ "{:,}".format(jumlah_lokasi).replace(",", ".") }}</b><span>lokasi setor</span></div>
+    </div>
+  </section>
+
+  <nav>
+    <a href="/docs">Dokumentasi API</a>
+    <a href="/kesehatan">Status (JSON)</a>
+    <a href="/admin" target="_top">Panel admin</a>
+  </nav>
+
+  <footer>
+    Gabungan Capstone Project SmartWaste AI, Eco Advisor AI, dan EcoDrop · Teknik Informatika, Universitas Mercu Buana · versi {{ versi }}.
+    Foto yang dikirim aplikasi tidak disimpan di server.
+  </footer>
+</main>
+</body>
+</html>

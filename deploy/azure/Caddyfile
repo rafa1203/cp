@@ -1,0 +1,6 @@
+# Proxy HTTPS di depan backend. Caddy meneruskan X-Forwarded-For, -Proto, dan
+# -Host; uvicorn mempercayainya karena alamat Caddy termasuk FORWARDED_ALLOW_IPS.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8000
+}

@@ -1,0 +1,50 @@
+{% extends "admin/dasar.html" %}
+{% block judul %}Basis pengetahuan{% endblock %}
+{% set menu_aktif = 'pengetahuan' %}
+{% block isi %}
+<h1>Basis pengetahuan RAG</h1>
+<p class="sub">{{ jumlah_jenis }} potongan dari tabel jenis ditambah {{ jumlah_potongan_dokumen }} potongan dari {{ aktif|length }} sumber.
+  {% if jumlah_indeks is not none %}Indeks RAG berisi {{ jumlah_indeks }} potongan.{% else %}RAG tidak aktif.{% endif %}</p>
+
+{% if galat %}<div class="pesan galat" role="alert">{{ galat }}</div>{% endif %}
+
+<div class="kartu">
+  <h2>Sumber aktif</h2>
+  <table>
+    <tr><th>Sumber</th><th class="kanan">Potongan</th><th class="sembunyi-hp">Jenis yang ditandai</th><th class="sembunyi-hp">Diakses</th></tr>
+    {% for s in aktif %}
+    <tr>
+      <td><a href="/admin/pengetahuan/{{ s.nama }}">{{ s.kepala.get('singkatan') or s.nama }}</a><div class="ket">{{ s.kepala.get('judul', '') }}</div>
+        {% if s.galat %}<span class="lencana galat">{{ s.galat }}</span>{% endif %}</td>
+      <td class="kanan">{{ s.potongan|length }}</td>
+      <td class="sembunyi-hp ket">{{ s.kode_jenis|join(', ') or 'per kelompok' }}</td>
+      <td class="sembunyi-hp ket">{{ s.kepala.get('diakses', '') }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if nonaktif %}
+<div class="kartu">
+  <h2>Sumber nonaktif</h2>
+  <table>
+    {% for s in nonaktif %}
+    <tr>
+      <td><a href="/admin/pengetahuan/{{ s.nama }}">{{ s.kepala.get('singkatan') or s.nama }}</a><div class="ket">{{ s.kepala.get('judul', '') }}</div></td>
+      <td class="kanan"><form method="post" action="/admin/pengetahuan/{{ s.nama }}/aktifkan"><button class="kedua" type="submit">Aktifkan</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="kartu">
+  <h2>Unggah sumber</h2>
+  <p class="ket" style="margin-top: 0;">Berkas .md UTF-8, paling besar 512 KB, dengan format di <code>data/rag/sumber/README.md</code>: kepala (id, judul, singkatan, tautan, diakses), lalu satu bagian <code>## Rujukan</code> per pasal dengan baris kelompok dan kode_jenis. Teks disalin apa adanya dari dokumen resmi. Setelah disimpan, indeks dibangun ulang, dan hanya potongan yang berubah yang memakai kuota embedding.</p>
+  <form method="post" action="/admin/pengetahuan/unggah" enctype="multipart/form-data" class="baris">
+    <div style="flex: 2; min-width: 240px;"><label for="berkas">Berkas sumber</label><input type="file" id="berkas" name="berkas" accept=".md,text/markdown" required></div>
+    <div><label><input type="checkbox" name="ganti" value="true"> Ganti berkas yang sudah ada</label></div>
+    <button type="submit">Unggah</button>
+  </form>
+</div>
+{% endblock %}

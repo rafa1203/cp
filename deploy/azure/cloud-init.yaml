@@ -1,0 +1,18 @@
+#cloud-config
+# Dijalankan sekali saat VM Azure dibuat (az vm create --custom-data).
+# Memasang Docker beserta Compose, dan menambah swap 2 GB sebagai cadangan
+# saat image dibangun (pip memasang PyTorch).
+package_update: true
+packages:
+  - docker.io
+  - docker-buildx
+  - docker-compose-v2
+swap:
+  filename: /swapfile
+  size: 2G
+  maxsize: 2G
+runcmd:
+  - systemctl enable --now docker
+  - usermod -aG docker azureuser
+  - mkdir -p /opt/ecodrop
+  - chown azureuser:azureuser /opt/ecodrop

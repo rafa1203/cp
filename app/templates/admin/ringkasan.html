@@ -1,0 +1,61 @@
+{% extends "admin/dasar.html" %}
+{% block judul %}Ringkasan{% endblock %}
+{% set menu_aktif = 'ringkasan' %}
+{% block isi %}
+<h1>Ringkasan</h1>
+<p class="sub">Server versi {{ kesehatan.versi }} · {{ kesehatan.jumlah_jenis }} jenis sampah · {{ kesehatan.jumlah_lokasi|ribuan }} lokasi setor aktif</p>
+
+{% if hari_ini %}
+<div class="grid">
+  <div class="kartu"><div class="ket">Pindai hari ini</div><div class="angka">{{ (hari_ini.per_endpoint|selectattr('endpoint', 'equalto', '/pindai')|map(attribute='jumlah')|first) or 0 }}</div></div>
+  <div class="kartu"><div class="ket">Objek dikenali hari ini</div><div class="angka">{{ hari_ini.jumlah_objek }}</div></div>
+  <div class="kartu"><div class="ket">Saran ditulis AI / dari tabel</div><div class="angka">{{ hari_ini.saran_per_sumber.get('rag', 0) }} / {{ hari_ini.saran_per_sumber.get('tabel', 0) }}</div></div>
+  <div class="kartu"><div class="ket">Saran dengan kondisi</div><div class="angka">{{ hari_ini.saran_berkondisi }}</div></div>
+</div>
+{% endif %}
+
+<div class="kartu">
+  <h2>Modul</h2>
+  <table>
+    <tr><th>Modul</th><th>Status</th><th class="sembunyi-hp">Peran</th></tr>
+    {% set peran = {
+      'yolo_klasifikasi': ('YOLO11s-cls (best.pt)', 'Pengenal 58 jenis, dirata-rata dengan OpenCLIP'),
+      'openclip': ('OpenCLIP', 'Pengenal 58 jenis tanpa pelatihan ulang'),
+      'yolo': ('YOLO SmartWaste', 'Menemukan letak sampah di foto'),
+      'mobilenet': ('MobileNetV2', 'Pembanding 12 kelas (/klasifikasi-12)'),
+      'rag': ('RAG Gemini', 'Menulis saran penanganan'),
+    } %}
+    {% for kunci, nilai in kesehatan.modul %}
+    <tr>
+      <td>{{ peran[kunci][0] }}</td>
+      <td><span class="lencana {{ nilai.value }}">{{ nilai.value|replace('_', ' ') }}</span></td>
+      <td class="sembunyi-hp ket">{{ peran[kunci][1] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="kartu">
+  <h2>Modul RAG</h2>
+  {% if penasihat %}
+  <table>
+    <tr><td>Model penulis</td><td><code>{{ penasihat.penulis.nama }}</code></td></tr>
+    <tr><td>Model embedding</td><td><code>{{ penasihat.penyemat.nama }}</code></td></tr>
+    <tr><td>Potongan di indeks</td><td>{{ penasihat.indeks.jumlah }}</td></tr>
+    <tr><td>Saran tersimpan di cache</td><td>{{ penasihat.jumlah_cache }}</td></tr>
+    <tr><td>Kuota harian Gemini</td><td>
+      {% if penasihat.rehat_tersisa_detik > 0 %}
+      <span class="lencana peringatan">habis</span> Saran memakai tabel selama {{ (penasihat.rehat_tersisa_detik / 60)|round(0, 'ceil')|int }} menit lagi.
+      {% else %}<span class="lencana ok">tersedia</span>{% endif %}
+    </td></tr>
+  </table>
+  {% else %}
+  <p><span class="lencana tiruan">tidak aktif</span> Saran diambil dari catatan tabel 58 jenis.</p>
+  {% if keterangan_rag %}<p class="ket">Alasan: {{ keterangan_rag }}</p>{% endif %}
+  {% endif %}
+  <form method="post" action="/admin/rag/bangun-ulang" class="aksi" style="margin-top: 14px;">
+    <button type="submit">Bangun ulang indeks RAG</button>
+    <span class="ket">Memuat ulang sumber, lalu menyemat potongan yang berubah. Pakai ini jika RAG gagal saat server mulai, misalnya karena internet atau kuota.</span>
+  </form>
+</div>
+{% endblock %}
