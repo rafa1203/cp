@@ -4,7 +4,7 @@ Space Docker membutuhkan Dockerfile dan README.md (dengan bagian YAML) di akar
 repo, sedangkan di repo ini keduanya ada di backend/. Skrip ini:
 
 1. menyalin berkas backend yang dibutuhkan image, menurut git, sehingga berkas
-   yang diabaikan .gitignore (backend/.env, models/, data/chroma, data/admin)
+   yang diabaikan .gitignore (backend/.env, models/, data/indeks_rag, data/admin)
    tidak pernah ikut;
 2. menulis README.md Space beserta daftar variabel dan secret yang harus diisi;
 3. memeriksa bahwa tidak ada kunci API, token, atau hash sandi yang ikut tersalin.
@@ -44,7 +44,7 @@ BERKAS_DISERTAKAN = {
 }
 AWALAN_DISERTAKAN = ("app/", "data/")
 # Sama dengan .dockerignore: hasil evaluasi tidak dibutuhkan server.
-AWALAN_DIKECUALIKAN = ("data/rag/hasil/", "data/rag/sumber_mentah/", "data/chroma/", "data/admin/")
+AWALAN_DIKECUALIKAN = ("data/rag/hasil/", "data/rag/sumber_mentah/", "data/chroma/", "data/indeks_rag/", "data/admin/")
 
 POLA_RAHASIA = {
     "kunci Google API": re.compile(r"AIza[0-9A-Za-z_\-]{35}"),

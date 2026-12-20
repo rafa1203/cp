@@ -1,4 +1,4 @@
-"""Tes pengenal jenis YOLO11s-cls (models/best.pt), dengan model palsu maupun asli."""
+"""Tes pengenal jenis YOLO11s-cls (best.pt sebagai models/yolo_jenis.onnx), dengan model palsu maupun asli."""
 
 import io
 import logging
@@ -23,7 +23,9 @@ from app.services.taksonomi import ambil_jenis, ambil_pemetaan_yolo
 from app.services.yolo_jenis import (
     KelasModelTidakCocok,
     PengenalYoloJenis,
+    kode_dari_metadata,
     periksa_kode_kelas,
+    praproses,
 )
 
 KODE = tuple(ambil_jenis())
@@ -63,6 +65,22 @@ def test_kenali_dengan_kandidat_dinormalkan_ulang() -> None:
 def test_kelas_model_di_luar_taksonomi_ditolak() -> None:
     with pytest.raises(KelasModelTidakCocok, match="XX99"):
         periksa_kode_kelas((*KODE[:-1], "XX99"))
+
+
+def test_kode_kelas_dibaca_dari_metadata_onnx() -> None:
+    assert kode_dari_metadata("{0: 'an01', 1: 'B301 '}") == ("AN01", "B301")
+
+
+def test_praproses_sama_dengan_classify_transforms() -> None:
+    # Sisi terpendek menjadi 224, lalu dipotong di tengah. Pita merah di kiri dan
+    # biru di kanan terbuang, jadi hanya bagian hijau di tengah yang tersisa.
+    gambar = Image.new("RGB", (600, 300), (0, 255, 0))
+    gambar.paste((255, 0, 0), (0, 0, 140, 300))
+    gambar.paste((0, 0, 255), (460, 0, 600, 300))
+    larik = praproses(gambar)
+    assert larik.shape == (1, 3, 224, 224) and larik.dtype == np.float32
+    assert larik.min() >= 0 and larik.max() <= 1
+    assert larik[0, 1].mean() == pytest.approx(1.0) and larik[0, 0].max() == 0
 
 
 def test_jenis_yang_tidak_dikenal_model_dicatat(caplog: pytest.LogCaptureFixture) -> None:
@@ -195,11 +213,11 @@ def test_pemilihan_pengenal_menurut_pengaturan(monkeypatch: pytest.MonkeyPatch) 
 
 @pytest.fixture
 def pengenal_asli() -> PengenalYoloJenis:
-    """best.pt asli, baik dipakai sendiri maupun digabung dengan OpenCLIP."""
+    """YOLO11s-cls asli (yolo_jenis.onnx), baik dipakai sendiri maupun digabung dengan OpenCLIP."""
     for pengenal in anggota_pengenal(ambil_pengenal_jenis()):
         if isinstance(pengenal, PengenalYoloJenis):
             return pengenal
-    pytest.skip("models/best.pt belum ada.")
+    pytest.skip("models/yolo_jenis.onnx belum ada.")
 
 
 def test_model_asli_memuat_58_kode_taksonomi(pengenal_asli: PengenalYoloJenis) -> None:
@@ -217,8 +235,8 @@ def test_model_asli_mengikuti_penyaringan_kandidat_yolo(pengenal_asli: PengenalY
 
 
 def test_model_asli_tidak_mengganti_pil_image_open(pengenal_asli: PengenalYoloJenis) -> None:
-    # Ultralytics mengganti PIL.Image.open saat diimpor; server harus mengembalikannya
-    # agar unggahan bukan gambar tetap ditolak dengan 422.
+    # Ultralytics dulu mengganti PIL.Image.open saat diimpor. Server tidak lagi memuat
+    # Ultralytics, dan unggahan bukan gambar harus tetap ditolak dengan 422.
     assert Image.open.__module__ == "PIL.Image"
     respons = TestClient(app).post("/pindai", files={"foto": ("a.txt", b"bukan gambar")})
     assert respons.status_code == 422

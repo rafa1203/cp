@@ -12,9 +12,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-import chromadb
 import pytest
-from chromadb.config import Settings
 
 from app.config import ambil_pengaturan
 from app.main import app
@@ -31,11 +29,13 @@ from app.services.rag import (
     INSTRUKSI_SISTEM,
     IndeksPotongan,
     KeluaranLlm,
+    NAMA_BERKAS_CACHE,
     PenasihatRag,
     SumberTeks,
     _opsi_http,
     _sidik_masukan,
     ambil_penasihat,
+    dari_tabel,
     susun_isi_prompt,
 )
 from app.services.saran_tabel import saran_dari_tabel
@@ -86,10 +86,7 @@ class PenulisTetap:
 
 @pytest.fixture(scope="module")
 def indeks(tmp_path_factory) -> IndeksPotongan:
-    klien = chromadb.PersistentClient(
-        path=str(tmp_path_factory.mktemp("chroma")), settings=Settings(anonymized_telemetry=False)
-    )
-    return IndeksPotongan.bangun(klien, ambil_basis_pengetahuan(), PenyematKata())
+    return IndeksPotongan.bangun(tmp_path_factory.mktemp("indeks"), ambil_basis_pengetahuan(), PenyematKata())
 
 
 def penasihat(indeks: IndeksPotongan, keluaran: KeluaranLlm | Exception) -> PenasihatRag:
@@ -250,23 +247,19 @@ def test_indeks_dipakai_ulang_jika_sidik_sama(tmp_path: Path):
             PenyematHitung.jumlah_dokumen += len(teks)
             return super().semat_dokumen(teks)
 
-    klien = chromadb.PersistentClient(path=str(tmp_path), settings=Settings(anonymized_telemetry=False))
     potongan = ambil_basis_pengetahuan()
-    IndeksPotongan.bangun(klien, potongan, PenyematHitung())
-    IndeksPotongan.bangun(klien, potongan, PenyematHitung())
+    IndeksPotongan.bangun(tmp_path, potongan, PenyematHitung())
+    assert (tmp_path / NAMA_BERKAS_CACHE).is_file()
+    IndeksPotongan.bangun(tmp_path, potongan, PenyematHitung())
     assert PenyematHitung.jumlah_dokumen == len(potongan)
-    # Satu potongan dihapus: indeks dibangun ulang tanpa menyemat ulang potongan lain.
-    IndeksPotongan.bangun(klien, potongan[:-1], PenyematHitung())
+    # Satu potongan dihapus: indeks disusun ulang tanpa menyemat ulang potongan lain.
+    IndeksPotongan.bangun(tmp_path, potongan[:-1], PenyematHitung())
     assert PenyematHitung.jumlah_dokumen == len(potongan)
     # Satu potongan berubah teksnya: hanya potongan itu yang disemat ulang.
     berubah = (replace(potongan[0], teks=potongan[0].teks + " Tambahan."), *potongan[1:-1])
-    indeks = IndeksPotongan.bangun(klien, berubah, PenyematHitung())
+    indeks = IndeksPotongan.bangun(tmp_path, berubah, PenyematHitung())
     assert PenyematHitung.jumlah_dokumen == len(potongan) + 1
     assert indeks.potongan(potongan[0].id).teks.endswith("Tambahan.")
-
-
-def _klien_chroma(path: Path):
-    return chromadb.PersistentClient(path=str(path), settings=Settings(anonymized_telemetry=False))
 
 
 class PenyematHitungSendiri(PenyematKata):
@@ -286,21 +279,20 @@ def test_penyematan_gagal_tidak_menghapus_indeks_lama(tmp_path: Path):
         def semat_dokumen(self, teks):
             raise RuntimeError("429 RESOURCE_EXHAUSTED")
 
-    klien = _klien_chroma(tmp_path)
     potongan = ambil_basis_pengetahuan()
-    IndeksPotongan.bangun(klien, potongan, PenyematKata())
+    IndeksPotongan.bangun(tmp_path, potongan, PenyematKata())
     # Basis pengetahuan berubah saat kuota habis: pembangunan gagal...
     berubah = (replace(potongan[0], teks=potongan[0].teks + " Tambahan."), *potongan[1:])
     with pytest.raises(RuntimeError):
-        IndeksPotongan.bangun(klien, berubah, PenyematGagal())
-    # ...tetapi indeks lama tetap utuh, jadi tidak ada yang perlu disemat ulang.
-    indeks = IndeksPotongan.bangun(klien, potongan, PenyematGagal())
+        IndeksPotongan.bangun(tmp_path, berubah, PenyematGagal())
+    # ...tetapi cache lama tetap utuh, jadi tidak ada yang perlu disemat ulang.
+    indeks = IndeksPotongan.bangun(tmp_path, potongan, PenyematGagal())
     assert indeks.jumlah == len(potongan)
 
 
 def test_vektor_tersimpan_dipakai_di_kontainer_baru(tmp_path: Path):
     potongan = ambil_basis_pengetahuan()
-    laptop = IndeksPotongan.bangun(_klien_chroma(tmp_path / "laptop"), potongan, PenyematKata())
+    laptop = IndeksPotongan.bangun(tmp_path / "laptop", potongan, PenyematKata())
     berkas = tmp_path / "semat_potongan.json"
     semat_tersimpan.simpan(berkas, PenyematKata.nama, laptop.vektor_per_sidik())
     tersimpan = semat_tersimpan.muat(berkas, PenyematKata.nama)
@@ -308,11 +300,11 @@ def test_vektor_tersimpan_dipakai_di_kontainer_baru(tmp_path: Path):
 
     # Kontainer baru tanpa indeks: tidak ada potongan yang disemat ulang.
     penyemat = PenyematHitungSendiri()
-    kontainer = _klien_chroma(tmp_path / "kontainer")
+    kontainer = tmp_path / "kontainer"
     indeks = IndeksPotongan.bangun(kontainer, potongan, penyemat, tersimpan)
     assert penyemat.jumlah_dokumen == 0
     vektor = penyemat.semat_kueri("botol plastik minuman", 1.0)
-    assert indeks.cari(vektor, {"asal": "tabel"}, 3, set()) == laptop.cari(vektor, {"asal": "tabel"}, 3, set())
+    assert indeks.cari(vektor, dari_tabel, 3, set()) == laptop.cari(vektor, dari_tabel, 3, set())
     # Potongan baru tetap disemat; vektor dari model embedding lain tidak dipakai.
     tambahan = (*potongan, replace(potongan[-1], id="uji:baru", teks="Potongan baru untuk uji."))
     IndeksPotongan.bangun(kontainer, tambahan, penyemat, tersimpan)

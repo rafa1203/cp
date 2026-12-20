@@ -45,7 +45,7 @@ def test_berkas_space_hanya_yang_dibutuhkan_image() -> None:
         assert wajib in berkas
     assert "scripts/unduh_model.py" in berkas
     for jalur in berkas:
-        assert not jalur.startswith(("tests/", "models/best.pt", "data/chroma/", "data/admin/"))
+        assert not jalur.startswith(("tests/", "models/best.pt", "data/chroma/", "data/indeks_rag/", "data/admin/"))
         assert not Path(jalur).name.startswith(".env")
     assert "scripts/siapkan_space.py" not in berkas
 

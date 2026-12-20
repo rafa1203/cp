@@ -27,8 +27,10 @@ KATA_LOKASI: dict[JenisLokasi, re.Pattern[str]] = {
 # Dropbox obat di apotek (gerakan ABSO BPOM) bukan dropbox e-waste.
 _DROPBOX_APOTEK = re.compile(r"\bapotek\b", re.IGNORECASE)
 # Kalimat yang menyangkal atau membatasi, misalnya "Dropbox hanya untuk barang kecil".
+# Parafrase Gemini "hanya diperuntukkan bagi" ikut dihitung (evaluasi RAG 21 Desember 2026, EB01).
 SANGKALAN = re.compile(
-    r"\b(jangan|tidak|bukan|hindari|dilarang)\b|\bhanya\s+(untuk|menerima)\b", re.IGNORECASE
+    r"\b(jangan|tidak|bukan|hindari|dilarang)\b|\bhanya\s+(untuk|bagi|menerima|diperuntukkan|khusus)\b",
+    re.IGNORECASE,
 )
 RAGU = re.compile(r"\b(sebagian|tanyakan|bila|jika|kalau|mungkin)\b", re.IGNORECASE)
 

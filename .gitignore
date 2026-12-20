@@ -1,5 +1,21 @@
 .venv/
 __pycache__/
 *.pyc
+
+# Rahasia: kunci API hanya ada di server lewat variabel lingkungan
 .env
-models/
+.env.*
+!.env.example
+
+# Berkas model dibagikan terpisah (scripts/unduh_model.py). manifest.json tetap
+# di-commit karena Dockerfile dan unduh_model.py membutuhkannya.
+models/*
+!models/.gitkeep
+!models/README.md
+!models/manifest.json
+
+# Data yang ditulis server saat berjalan: statistik dan perubahan lokasi admin,
+# cache vektor RAG, dan indeks ChromaDB lama (tidak dipakai sejak 18 Desember 2026).
+data/admin/
+data/indeks_rag/
+data/chroma/

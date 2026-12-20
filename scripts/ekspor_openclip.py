@@ -186,7 +186,13 @@ def main() -> None:
             reduce_range=True,
         )
         print("Memeriksa kesetaraan dengan PyTorch...")
-        periksa(model, preprocess, path_fp32, path_int8)
+        try:
+            periksa(model, preprocess, path_fp32, path_int8)
+        except SystemExit:
+            # Encoder yang gagal diperiksa tidak boleh tertinggal di models/,
+            # karena server akan memuatnya jika OPENCLIP_VARIAN menunjuk varian ini.
+            path_int8.unlink(missing_ok=True)
+            raise
     ukuran_mb = path_int8.stat().st_size / 1e6
     print(f"Selesai: {path_int8.name} ({ukuran_mb:.0f} MB) dan {path_teks.name}")
 

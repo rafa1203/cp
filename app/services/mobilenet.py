@@ -17,11 +17,11 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
 from PIL import Image
 
 from app.config import ModePraprosesMobileNet, ambil_pengaturan
 from app.schemas.umum import Label12
+from app.services.sesi_onnx import buat_sesi
 
 BERKAS_MOBILENET = "mobilenetv2_12.onnx"
 UKURAN_MASUKAN = 224
@@ -75,7 +75,7 @@ def muat_pengklasifikasi(
     path = direktori_model / BERKAS_MOBILENET
     if not path.exists():
         return None
-    sesi = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    sesi = buat_sesi(path)
     masukan = sesi.get_inputs()[0]
     # Ekspor model Keras mempertahankan NHWC (…, 224, 224, 3); model PyTorch biasanya NCHW.
     nhwc = masukan.shape[-1] == 3
@@ -88,8 +88,11 @@ def muat_pengklasifikasi(
 
 @lru_cache
 def ambil_pengklasifikasi() -> PengklasifikasiMobileNet | None:
-    """Pengklasifikasi bersama; None berarti /klasifikasi-12 memakai data tiruan."""
+    """Pengklasifikasi bersama; None berarti /klasifikasi-12 memakai data tiruan atau 503."""
     pengaturan = ambil_pengaturan()
+    if not pengaturan.mobilenet_aktif:
+        log.info("MobileNetV2 dimatikan (MOBILENET_AKTIF=false); /klasifikasi-12 menjawab 503.")
+        return None
     model = muat_pengklasifikasi(pengaturan.direktori_model, pengaturan.mobilenet_praproses)
     if model is None:
         log.warning("Model MobileNetV2 tidak ditemukan (%s). /klasifikasi-12 memakai data tiruan.", BERKAS_MOBILENET)

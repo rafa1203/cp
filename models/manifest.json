@@ -1,0 +1,25 @@
+{
+  "keterangan": "Daftar berkas model beserta SHA-256 dan ukurannya. Berkasnya diunggah ke rilis GitHub, lalu diunduh dengan scripts/unduh_model.py. Perbarui dengan scripts/unduh_model.py --tambah, jangan ubah dengan tangan.",
+  "berkas": {
+    "mobilenetv2_12.onnx": {
+      "sha256": "2e01dfc944701e1d160640414459796893c56a0876e707359d0ae3c3d1645462",
+      "ukuran": 9089787
+    },
+    "openclip_vitl14_datacomp_teks.npz": {
+      "sha256": "69ace9dda57339c24efb4ce004598109ee144cadd2fd7a9ee049104ba71d3f6c",
+      "ukuran": 576018
+    },
+    "openclip_vitl14_datacomp_visual_int8.onnx": {
+      "sha256": "59302b0ec3b683f45dbbd752720b0976ba01dff26c1ec2e243631c451e3ba3c1",
+      "ukuran": 308213040
+    },
+    "yolo_jenis.onnx": {
+      "sha256": "18d1b358924bc14b63d8255dcb8bdd5ebef23e5b7c27791ee68854d1e98176e5",
+      "ukuran": 22063166
+    },
+    "yolo_smartwaste.onnx": {
+      "sha256": "8cf81b5cfd30b991fa25f62a7e67935e8bbaa17f9f4fa19e710fcf5bfe03e849",
+      "ukuran": 8709059
+    }
+  }
+}

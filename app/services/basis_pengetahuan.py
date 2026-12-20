@@ -9,11 +9,9 @@ Isinya dua macam potongan:
 Metadata setiap potongan: kode_jenis, kelompok, tindakan, lokasi_tujuan, dan sumber.
 """
 
-import hashlib
-import json
 import re
 from collections import Counter
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
@@ -179,9 +177,3 @@ def muat_basis_pengetahuan(
 def ambil_basis_pengetahuan() -> tuple[Potongan, ...]:
     direktori = ambil_pengaturan().direktori_data / "rag" / "sumber"
     return tuple(muat_basis_pengetahuan(direktori, ambil_jenis()))
-
-
-def sidik_basis(potongan: tuple[Potongan, ...] | list[Potongan], *tambahan: str) -> str:
-    """Sidik isi basis pengetahuan; indeks dibangun ulang jika sidiknya berubah."""
-    isi = json.dumps([asdict(p) for p in potongan], ensure_ascii=False, sort_keys=True)
-    return hashlib.sha256("\n".join([isi, *tambahan]).encode("utf-8")).hexdigest()

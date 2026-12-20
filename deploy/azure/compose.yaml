@@ -20,10 +20,10 @@ services:
       # Model tidak dimasukkan ke image; diperiksa dengan
       # docker compose run --rm app python scripts/unduh_model.py --periksa
       - ./models:/app/models:ro
-      # Statistik, perubahan lokasi admin, dan indeks RAG tetap ada saat
-      # kontainer dibuat ulang. Indeks yang tersimpan menghemat kuota embedding.
+      # Statistik, perubahan lokasi admin, dan cache vektor RAG tetap ada saat
+      # kontainer dibuat ulang. Cache vektor menghemat kuota embedding.
       - admin:/app/data/admin
-      - chroma:/app/data/chroma
+      - indeks_rag:/app/data/indeks_rag
     expose:
       - "8000"
 
@@ -45,6 +45,6 @@ services:
 
 volumes:
   admin:
-  chroma:
+  indeks_rag:
   caddy_data:
   caddy_config:

@@ -1,33 +1,58 @@
-"""Klasifikasi 58 jenis sampah dengan YOLO11s-cls (Ultralytics).
+"""Klasifikasi 58 jenis sampah dengan YOLO11s-cls (ONNX Runtime).
 
-Model hasil pelatihan ada di models/best.pt. Nama kelasnya langsung berupa kode
-jenis EcoDrop (AN01, B301, dan seterusnya), jadi tidak perlu tabel pemetaan.
-Model dimuat sekali saat server mulai dan dijalankan di CPU.
+Model hasil pelatihan (best.pt, Ultralytics) diekspor sekali ke
+models/yolo_jenis.onnx dengan scripts/ekspor_yolo_jenis.py, sehingga server
+tidak membutuhkan PyTorch maupun Ultralytics. Nama kelasnya, yang tersimpan di
+metadata ONNX, langsung berupa kode jenis EcoDrop (AN01, B301, dan seterusnya).
 
 Antarmukanya sama dengan PengenalOpenClip (metode kenali), sehingga alur
 /identifikasi dan /pindai, penyaringan kandidat YOLO, ambang 0,6, dan
 rekomendasi lokasi tidak berubah.
 """
 
+import ast
 import logging
-import os
-import threading
 from collections.abc import Callable, Collection
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+from app.services.sesi_onnx import buat_sesi
 from app.services.taksonomi import ambil_jenis
 
-BERKAS_MODEL = "best.pt"
+BERKAS_MODEL = "yolo_jenis.onnx"
 UKURAN_MASUKAN = 224
 
 log = logging.getLogger(__name__)
 
 
 class KelasModelTidakCocok(ValueError):
-    """Nama kelas di best.pt tidak cocok dengan data/jenis_sampah.csv."""
+    """Nama kelas model tidak cocok dengan data/jenis_sampah.csv."""
+
+
+def praproses(gambar: Image.Image, ukuran: int = UKURAN_MASUKAN) -> np.ndarray:
+    """Sama dengan classify_transforms Ultralytics untuk masukan PIL.
+
+    Sisi terpendek diubah menjadi `ukuran` dengan bilinear (Pillow, berantialias,
+    seperti torchvision Resize pada gambar PIL), lalu dipotong di tengah,
+    diskalakan ke 0-1 tanpa normalisasi rata-rata (DEFAULT_MEAN 0, DEFAULT_STD 1),
+    dan disusun NCHW.
+    """
+    gambar = gambar.convert("RGB")
+    lebar, tinggi = gambar.size
+    # Rumus ukuran baru sama dengan torchvision: sisi panjang dibulatkan ke bawah.
+    if lebar <= tinggi:
+        baru = (ukuran, int(ukuran * tinggi / lebar))
+    else:
+        baru = (int(ukuran * lebar / tinggi), ukuran)
+    if baru != (lebar, tinggi):
+        gambar = gambar.resize(baru, Image.Resampling.BILINEAR)
+    kiri = int(round((baru[0] - ukuran) / 2.0))
+    atas = int(round((baru[1] - ukuran) / 2.0))
+    gambar = gambar.crop((kiri, atas, kiri + ukuran, atas + ukuran))
+    larik = np.asarray(gambar, dtype=np.float32) / 255.0
+    return np.ascontiguousarray(larik.transpose(2, 0, 1)[np.newaxis])
 
 
 class PengenalYoloJenis:
@@ -90,54 +115,32 @@ def periksa_kode_kelas(kode_model: tuple[str, ...]) -> None:
         )
 
 
+def kode_dari_metadata(nama: str) -> tuple[str, ...]:
+    """Kode jenis dari metadata "names" ekspor Ultralytics, misalnya "{0: 'AN01', 1: 'AN02'}"."""
+    peta = ast.literal_eval(nama)
+    return tuple(str(peta[i]).strip().upper() for i in range(len(peta)))
+
+
 def muat_pengenal(direktori_model: Path) -> PengenalYoloJenis | None:
-    """Memuat best.pt dari direktori; None jika berkasnya belum ada."""
+    """Memuat yolo_jenis.onnx dari direktori; None jika berkasnya belum ada."""
     path = direktori_model / BERKAS_MODEL
     if not path.is_file():
         return None
-
-    # Mode luring Ultralytics: tanpa pemeriksaan koneksi saat impor dan tanpa
-    # telemetri penggunaan (Ultralytics mengirimnya juga untuk mode predict).
-    # Harus diset sebelum impor pertama.
-    os.environ.setdefault("YOLO_OFFLINE", "true")
-    # Ultralytics mengganti PIL.Image.open untuk seluruh proses saat diimpor.
-    # Versi penggantinya mencoba memasang pi-heif lewat pip setiap kali berkas
-    # bukan gambar dibuka, sehingga unggahan seperti itu tidak lagi ditolak
-    # dengan 422 oleh app/foto.py. Server tidak membutuhkan patch ini karena
-    # model menerima gambar PIL yang sudah dibuka, jadi versi asli dikembalikan.
-    buka_gambar_asli = Image.open
-    try:
-        pengenal = _muat_dengan_ultralytics(path)
-    finally:
-        Image.open = buka_gambar_asli
-    return pengenal
-
-
-def _muat_dengan_ultralytics(path: Path) -> PengenalYoloJenis:
-    # Diimpor di sini karena PyTorch butuh beberapa detik untuk dimuat, dan
-    # hanya diperlukan jika best.pt memang ada.
-    from ultralytics import YOLO
-
-    model = YOLO(str(path), task="classify")
-    if model.task != "classify":
-        raise ValueError(f"{BERKAS_MODEL} bukan model klasifikasi (task={model.task}).")
-    nama = model.names
-    kode = tuple(str(nama[i]).strip().upper() for i in range(len(nama)))
+    sesi = buat_sesi(path)
+    metadata = sesi.get_modelmeta().custom_metadata_map
+    if metadata.get("task", "classify") != "classify":
+        raise ValueError(f"{BERKAS_MODEL} bukan model klasifikasi (task={metadata['task']}).")
+    if "names" not in metadata:
+        raise ValueError(f"{BERKAS_MODEL} tidak memuat nama kelas; ekspor ulang dengan scripts/ekspor_yolo_jenis.py.")
+    kode = kode_dari_metadata(metadata["names"])
     periksa_kode_kelas(kode)
-
-    # Predictor Ultralytics tidak aman dipakai beberapa thread sekaligus,
-    # sedangkan FastAPI menjalankan endpoint sinkron di thread pool.
-    kunci = threading.Lock()
+    nama_masukan = sesi.get_inputs()[0].name
+    # Ekspor dinamis menulis nama dimensi (teks), bukan angka; pakai 224 untuk itu.
+    lebar = sesi.get_inputs()[0].shape[-1]
+    ukuran = lebar if isinstance(lebar, int) and lebar > 0 else UKURAN_MASUKAN
 
     def prediksi_peluang(gambar: Image.Image) -> np.ndarray:
-        with kunci:
-            hasil = model.predict(gambar, imgsz=UKURAN_MASUKAN, device="cpu", verbose=False)[0]
-        return hasil.probs.data.cpu().numpy()
+        # Keluaran ekspor Ultralytics untuk klasifikasi sudah berupa softmax.
+        return sesi.run(None, {nama_masukan: praproses(gambar, ukuran)})[0].reshape(-1)
 
-    pengenal = PengenalYoloJenis(prediksi_peluang, kode)
-    # Pemanasan: panggilan pertama menyiapkan predictor dan jauh lebih lambat,
-    # jadi dilakukan saat server mulai, bukan saat permintaan pertama pengguna.
-    # Impor Ultralytics yang tertunda juga terjadi di sini, sebelum Image.open
-    # dikembalikan.
-    pengenal.kenali(Image.new("RGB", (UKURAN_MASUKAN, UKURAN_MASUKAN)))
-    return pengenal
+    return PengenalYoloJenis(prediksi_peluang, kode)

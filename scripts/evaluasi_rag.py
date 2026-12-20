@@ -149,6 +149,7 @@ class Hakim:
         self.model_embedding = model_embedding
         self.dimensi = dimensi
         self.jeda = jeda
+        self.satu_per_satu = False
 
     def nilai(self, pertanyaan: str, konteks_teks: str, jawaban: str) -> PenilaianHakim:
         from google.genai import types
@@ -172,15 +173,13 @@ class Hakim:
             return respons.parsed
         return PenilaianHakim.model_validate_json(respons.text or "")
 
-    def relevansi_jawaban(self, pertanyaan: str, buatan: list[str]) -> float:
+    def _semat(self, isi: str | list[str]) -> list[list[float]]:
         from google.genai import types
 
-        if not buatan:
-            return 0.0
         respons = coba_ulang(
             lambda: self.klien.models.embed_content(
                 model=self.model_embedding,
-                contents=[pertanyaan, *buatan],
+                contents=isi,
                 config=types.EmbedContentConfig(
                     task_type="SEMANTIC_SIMILARITY",
                     output_dimensionality=self.dimensi,
@@ -189,26 +188,21 @@ class Hakim:
             ),
             self.jeda,
         )
-        vektor = [list(e.values) for e in respons.embeddings]
-        if len(vektor) != 1 + len(buatan):
-            # gemini-embedding-2 menggabungkan banyak teks menjadi satu vektor.
-            vektor = [
-                list(
-                    coba_ulang(
-                        lambda t=t: self.klien.models.embed_content(
-                            model=self.model_embedding,
-                            contents=t,
-                            config=types.EmbedContentConfig(
-                                task_type="SEMANTIC_SIMILARITY",
-                                output_dimensionality=self.dimensi,
-                                http_options=types.HttpOptions(timeout=60_000),
-                            ),
-                        ),
-                        self.jeda,
-                    ).embeddings[0].values
-                )
-                for t in [pertanyaan, *buatan]
-            ]
+        return [list(e.values) for e in respons.embeddings]
+
+    def relevansi_jawaban(self, pertanyaan: str, buatan: list[str]) -> float:
+        if not buatan:
+            return 0.0
+        teks = [pertanyaan, *buatan]
+        vektor: list[list[float]] = []
+        if not self.satu_per_satu:
+            vektor = self._semat(teks)
+            if len(vektor) != len(teks):
+                # gemini-embedding-2 menggabungkan banyak teks menjadi satu vektor. Setelah
+                # ketahuan, teks langsung dikirim satu per satu agar kuota tidak terbuang.
+                self.satu_per_satu = True
+        if self.satu_per_satu:
+            vektor = [self._semat(t)[0] for t in teks]
         return statistics.fmean(kosinus(vektor[0], v) for v in vektor[1:])
 
 

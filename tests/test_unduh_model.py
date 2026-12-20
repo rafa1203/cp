@@ -10,12 +10,13 @@ from app.config import ambil_pengaturan
 from app.services.mobilenet import BERKAS_MOBILENET
 from app.services.openclip import VARIAN, berkas_enkoder, berkas_teks
 from app.services.yolo import BERKAS_YOLO
-from app.services.yolo_jenis import BERKAS_MODEL as BERKAS_BEST_PT
+from app.services.yolo_jenis import BERKAS_MODEL as BERKAS_YOLO_JENIS
 from scripts.unduh_model import (
     DIREKTORI_MODEL,
     EntriManifest,
     GalatModel,
     buat_klien,
+    hapus_dari_manifest,
     muat_manifest,
     periksa_semua,
     tambah_ke_manifest,
@@ -101,11 +102,24 @@ def test_tambah_ke_manifest(tmp_path: Path) -> None:
     assert muat_manifest(manifest) == [entri(nama="yolo_smartwaste.onnx")]
 
 
+def test_entri_lama_dihapus_dari_manifest(tmp_path: Path) -> None:
+    for nama in ("best.pt", "yolo_jenis.onnx"):
+        (tmp_path / nama).write_bytes(ISI)
+    manifest = tmp_path / "manifest.json"
+    tambah_ke_manifest([tmp_path / "best.pt", tmp_path / "yolo_jenis.onnx"], manifest)
+
+    hapus_dari_manifest(["models/best.pt"], manifest)
+
+    assert muat_manifest(manifest) == [entri(nama="yolo_jenis.onnx")]
+    with pytest.raises(GalatModel):
+        hapus_dari_manifest(["best.pt"], manifest)
+
+
 def test_manifest_repo_memuat_model_openclip() -> None:
     nama = {e.nama for e in muat_manifest()}
     varian = ambil_pengaturan().openclip_varian
     assert {berkas_enkoder(varian), berkas_teks(varian)} <= nama
-    dikenal = {BERKAS_YOLO, BERKAS_MOBILENET, BERKAS_BEST_PT}
+    dikenal = {BERKAS_YOLO, BERKAS_MOBILENET, BERKAS_YOLO_JENIS}
     dikenal |= {berkas(v) for v in VARIAN for berkas in (berkas_enkoder, berkas_teks)}
     assert nama <= dikenal
 

@@ -1,6 +1,6 @@
 """Vektor potongan basis pengetahuan yang ikut di repo (data/rag/semat_potongan.json).
 
-Di hosting tanpa disk permanen, kontainer selalu mulai tanpa indeks ChromaDB.
+Di hosting tanpa disk permanen, kontainer selalu mulai tanpa cache data/indeks_rag.
 Tanpa berkas ini, setiap kali kontainer mulai, semua potongan disemat ulang dan
 memakan kuota embedding harian Gemini; jika kuota sudah habis, RAG tidak aktif
 sampai admin membangunnya ulang. Dengan berkas ini, potongan yang teksnya sama

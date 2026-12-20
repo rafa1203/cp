@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from app.config import PengaturanDep, pastikan_tiruan_diizinkan
 from app.foto import baca_foto
@@ -29,6 +29,11 @@ def klasifikasi_12(
     """Tidak dipakai di alur utama aplikasi. Hanya untuk pembanding dan kompatibilitas."""
     gambar = baca_foto(foto)
     if model is None:
+        if not pengaturan.mobilenet_aktif:
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                "MobileNetV2 dimatikan di server ini (MOBILENET_AKTIF=false).",
+            )
         pastikan_tiruan_diizinkan(pengaturan, "MobileNetV2")
         return tiruan.klasifikasi_12()
     return HasilKlasifikasi12(

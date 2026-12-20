@@ -43,6 +43,21 @@ def test_kalimat_yang_membatasi_tidak_dihitung() -> None:
     assert periksa_saran(cari_jenis("EB01"), saran) == []
 
 
+def test_parafrase_kalimat_yang_membatasi_tidak_dihitung() -> None:
+    # Jawaban Gemini pada evaluasi RAG 21 Desember 2026 yang sempat ditolak.
+    teks = (
+        "Karena beratnya lebih dari 5 kg, Anda bisa meminta layanan jemput lewat portal e-waste DLH. "
+        "Dropbox hanya diperuntukkan bagi barang berukuran kecil."
+    )
+    assert periksa_saran(cari_jenis("EB01"), _saran("EB01", Tindakan.treatment, teks)) == []
+
+
+def test_ajakan_ke_lokasi_lain_tetap_bertentangan() -> None:
+    saran = _saran("EB01", Tindakan.treatment, "Bawa televisi ke dropbox terdekat.")
+    temuan = periksa_saran(cari_jenis("EB01"), saran)
+    assert [t.tingkat for t in temuan] == ["bertentangan"]
+
+
 def test_kalimat_yang_ragu_perlu_ditinjau() -> None:
     saran = _saran("RS06", Tindakan.disposal, "Sebagian bank sampah menerima saset bersih, tanyakan dulu.")
     temuan = periksa_saran(cari_jenis("RS06"), saran)

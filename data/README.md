@@ -41,7 +41,7 @@ UTF-8 dengan BOM, dibaca dengan `encoding="utf-8-sig"`. Kolomnya: id, id_sumber,
 
 ## Tidak di-commit
 
-Indeks ChromaDB (`data/chroma/`) dibangun ulang dari dokumen sumber. Vektornya disalin ke `data/rag/semat_potongan.json` dengan `scripts/ekspor_semat_rag.py`, dan berkas itu di-commit. Di hosting, kontainer selalu mulai tanpa `data/chroma/`, jadi berkas ini mencegah semua potongan disemat ulang dan memakai kuota embedding Gemini setiap kali kontainer mulai. Vektor dipakai hanya untuk potongan yang teksnya sama persis, dengan model embedding dan dimensi yang sama.
+Indeks RAG berupa matriks numpy di memori, disusun dari dokumen sumber setiap kali server mulai (ChromaDB tidak dipakai lagi sejak 18 Desember 2026). Vektor potongan diambil dari `data/rag/semat_potongan.json` (di-commit, dibuat dengan `scripts/ekspor_semat_rag.py`) dan dari cache `data/indeks_rag/semat_potongan.json` (tidak di-commit), yang menyimpan vektor potongan yang disemat server sendiri. Di hosting, kontainer selalu mulai tanpa cache itu, jadi berkas yang di-commit mencegah semua potongan disemat ulang dan memakai kuota embedding Gemini setiap kali kontainer mulai. Vektor dipakai hanya untuk potongan yang teksnya sama persis, dengan model embedding dan dimensi yang sama.
 
 Basis data panel admin (`data/admin/admin.sqlite3`) berisi statistik pemakaian dan perubahan lokasi yang dibuat admin. `lokasi_ecodrop.csv` tidak pernah ditulis panel admin. Perubahan disimpan terpisah, lalu diterapkan di atas CSV saat /rekomendasi dijalankan. Akibatnya, jika berkas ini dihapus, semua perubahan admin hilang dan data lokasi kembali seperti CSV.
 

@@ -11,8 +11,9 @@ Alur satu permintaan:
    mengarah ke jenis lokasi lain. Jika Gemini gagal, melewati batas waktu, atau
    jawabannya bertentangan, saran diambil dari tabel 58 jenis.
 
-Basis pengetahuan dan indeks ChromaDB dibangun saat server mulai, dan dibangun
-ulang hanya jika isi data/rag/sumber, tabel 58 jenis, atau model embedding berubah.
+Basis pengetahuan dan indeks vektornya disusun saat server mulai. Hanya potongan
+yang teksnya baru atau berubah yang disemat dengan Gemini; vektor lain diambil
+dari data/rag/semat_potongan.json atau dari cache di data/indeks_rag.
 """
 
 import hashlib
@@ -20,13 +21,15 @@ import logging
 import threading
 import time
 from collections import OrderedDict
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeoutError
 from dataclasses import dataclass, field
 from enum import StrEnum
+from pathlib import Path
 from typing import Protocol
 
+import numpy as np
 from pydantic import BaseModel, Field, ValidationError
 
 from app.config import Pengaturan, ambil_pengaturan
@@ -38,7 +41,6 @@ from app.services.basis_pengetahuan import (
     Potongan,
     ambil_basis_pengetahuan,
     id_jenis,
-    sidik_basis,
 )
 from app.services.konsistensi import periksa_saran
 from app.services.saran_tabel import saran_dari_tabel
@@ -49,9 +51,9 @@ log = logging.getLogger(__name__)
 # Rancangan Bagian 5: jika filter kode_jenis memberi kurang dari tiga potongan,
 # pencarian diperluas ke filter kelompok.
 MINIMUM_POTONGAN_KODE = 3
-NAMA_KOLEKSI = "basis_pengetahuan"
-# Naikkan jika isi metadata indeks berubah, agar indeks lama dibangun ulang.
-VERSI_INDEKS = "2"
+# Cache vektor yang ditulis server di direktori_indeks_rag (formatnya sama dengan
+# data/rag/semat_potongan.json).
+NAMA_BERKAS_CACHE = "semat_potongan.json"
 # Setelah kuota harian Gemini habis (tingkat gratis: 500 permintaan teks dan 1.000
 # embedding per hari per model), /saran langsung memakai tabel selama ini, tanpa
 # menunggu penolakan dari Gemini pada setiap permintaan.
@@ -215,116 +217,100 @@ class PenulisGemini:
 
 
 class IndeksPotongan:
-    """Koleksi ChromaDB berisi potongan basis pengetahuan beserta vektornya."""
+    """Potongan basis pengetahuan beserta vektornya, dicari dengan kemiripan kosinus.
 
-    def __init__(self, koleksi, potongan: Sequence[Potongan]) -> None:
-        self._koleksi = koleksi
-        self._per_id = {p.id: p for p in potongan}
+    Basis pengetahuan hanya berisi sekitar 120 potongan, jadi pencarian eksak
+    dengan numpy di memori sudah cukup cepat (di bawah 1 milidetik) dan jauh
+    lebih ringan daripada basis data vektor seperti ChromaDB.
+    """
+
+    def __init__(self, potongan: Sequence[Potongan], vektor: Sequence[Sequence[float]]) -> None:
+        self._potongan = list(potongan)
+        self._per_id = {p.id: p for p in self._potongan}
+        self._sidik = [_sidik_masukan(p) for p in self._potongan]
+        matriks = np.asarray(vektor, dtype=np.float32).reshape(len(self._potongan), -1)
+        norma = np.linalg.norm(matriks, axis=1, keepdims=True)
+        self._matriks = matriks / np.where(norma == 0, 1, norma)
 
     @classmethod
     def bangun(
         cls,
-        klien_chroma,
+        direktori_cache: Path | None,
         potongan: Sequence[Potongan],
         penyemat: Penyemat,
         vektor_tersimpan: Mapping[str, list[float]] | None = None,
     ) -> "IndeksPotongan":
-        """Memakai koleksi yang ada jika sidiknya sama; jika tidak, membangun ulang.
+        """Menyemat potongan yang vektornya belum ada, lalu menyusun indeks.
 
-        Saat membangun ulang, vektor lama dipakai lagi untuk potongan yang teksnya
-        tidak berubah, sehingga mengubah satu berkas sumber tidak menghabiskan
-        kuota embedding harian untuk seluruh basis pengetahuan. vektor_tersimpan
-        (dari data/rag/semat_potongan.json, kunci = sidik teks) dipakai dengan
-        cara yang sama, agar kontainer baru di hosting tidak menyemat ulang semuanya.
+        Vektor dipakai lagi untuk potongan yang teksnya tidak berubah, sehingga
+        mengubah satu berkas sumber tidak menghabiskan kuota embedding harian untuk
+        seluruh basis pengetahuan. Sumbernya dua: vektor_tersimpan (dari
+        data/rag/semat_potongan.json, kunci = sidik teks) agar kontainer baru di
+        hosting tidak menyemat ulang semuanya, dan cache di direktori_cache yang
+        ditulis server setelah ada potongan baru.
 
-        Koleksi lama baru dihapus setelah semua vektor tersedia. Jika penyematan
-        gagal, misalnya karena kuota habis, indeks yang ada tidak ikut hilang.
+        Cache baru ditulis setelah semua vektor tersedia. Jika penyematan gagal,
+        misalnya karena kuota habis, cache lama tidak ikut berubah.
         """
-        sidik = sidik_basis(list(potongan), penyemat.nama, VERSI_INDEKS)
         vektor_lama: dict[str, list[float]] = dict(vektor_tersimpan or {})
-        ada_koleksi = False
-        try:
-            koleksi = klien_chroma.get_collection(NAMA_KOLEKSI, embedding_function=None)
-            ada_koleksi = True
-            meta_koleksi = koleksi.metadata or {}
-            if meta_koleksi.get("sidik") == sidik and koleksi.count() == len(potongan):
-                return cls(koleksi, potongan)
-            if meta_koleksi.get("penyemat") == penyemat.nama:
-                data = koleksi.get(include=["embeddings", "metadatas"])
-                for meta, vektor in zip(data["metadatas"], data["embeddings"], strict=True):
-                    if meta and meta.get("sidik_masukan"):
-                        vektor_lama[meta["sidik_masukan"]] = [float(x) for x in vektor]
-        except Exception:  # koleksi belum ada; jenis galatnya berbeda antarversi ChromaDB
-            pass
+        berkas_cache = direktori_cache / NAMA_BERKAS_CACHE if direktori_cache else None
+        if berkas_cache is not None:
+            vektor_lama.update(semat_tersimpan.muat(berkas_cache, penyemat.nama))
         baru = [p for p in potongan if _sidik_masukan(p) not in vektor_lama]
         log.info(
-            "Membangun indeks RAG: %d potongan dengan %s, %d disemat ulang",
+            "Menyusun indeks RAG: %d potongan dengan %s, %d disemat ulang",
             len(potongan), penyemat.nama, len(baru),
         )
         if baru:
             hasil = penyemat.semat_dokumen([_masukan_semat(p) for p in baru])
             vektor_lama.update(zip((_sidik_masukan(p) for p in baru), hasil, strict=True))
         vektor = [vektor_lama[_sidik_masukan(p)] for p in potongan]
-        if ada_koleksi:
-            klien_chroma.delete_collection(NAMA_KOLEKSI)
-        koleksi = klien_chroma.create_collection(
-            NAMA_KOLEKSI,
-            metadata={"hnsw:space": "cosine", "sidik": sidik, "penyemat": penyemat.nama},
-            embedding_function=None,
-        )
-        koleksi.add(
-            ids=[p.id for p in potongan],
-            embeddings=vektor,
-            documents=[p.teks for p in potongan],
-            metadatas=[cls._metadata(p) for p in potongan],
-        )
-        return cls(koleksi, potongan)
-
-    @staticmethod
-    def _metadata(p: Potongan) -> dict:
-        # ChromaDB menolak daftar kosong, jadi kunci yang kosong tidak ditulis.
-        meta: dict = {
-            # Potongan tabel jenis lain tidak ikut saat pencarian diperluas ke kelompok.
-            "asal": "tabel" if p.id.startswith("jenis:") else "dokumen",
-            "sidik_masukan": _sidik_masukan(p),
-            "sumber": p.judul,
-            "rujukan": p.rujukan,
-            "kelompok": [k.value for k in p.kelompok],
-        }
-        for kunci, nilai in (
-            ("kode_jenis", list(p.kode_jenis)),
-            ("tindakan", list(p.tindakan)),
-            ("lokasi_tujuan", list(p.lokasi_tujuan)),
-        ):
-            if nilai:
-                meta[kunci] = nilai
-        if p.tautan:
-            meta["tautan"] = p.tautan
-        return meta
+        if baru and berkas_cache is not None:
+            try:
+                semat_tersimpan.simpan(
+                    berkas_cache,
+                    penyemat.nama,
+                    {_sidik_masukan(p): v for p, v in zip(potongan, vektor, strict=True)},
+                )
+            except OSError:
+                # Cache hanya penghemat kuota; folder yang tidak bisa ditulis tidak
+                # boleh mematikan RAG.
+                log.warning("Cache vektor RAG tidak bisa ditulis ke %s", berkas_cache, exc_info=True)
+        return cls(potongan, vektor)
 
     def potongan(self, id_potongan: str) -> Potongan:
         return self._per_id[id_potongan]
 
     def vektor_per_sidik(self) -> dict[str, list[float]]:
         """Semua vektor di indeks, dengan kunci sidik teks; untuk scripts/ekspor_semat_rag.py."""
-        data = self._koleksi.get(include=["embeddings", "metadatas"])
-        return {
-            meta["sidik_masukan"]: [float(x) for x in vektor]
-            for meta, vektor in zip(data["metadatas"], data["embeddings"], strict=True)
-            if meta and meta.get("sidik_masukan")
-        }
+        return {s: self._matriks[i].astype(float).tolist() for i, s in enumerate(self._sidik)}
 
     @property
     def jumlah(self) -> int:
         return len(self._per_id)
 
     def cari(
-        self, vektor: list[float], filter_where: dict, jumlah: int, kecuali: set[str]
+        self, vektor: Sequence[float], saring: Callable[[Potongan], bool], jumlah: int, kecuali: set[str]
     ) -> list[Potongan]:
-        hasil = self._koleksi.query(
-            query_embeddings=[vektor], n_results=jumlah + len(kecuali), where=filter_where
-        )
-        return [self._per_id[i] for i in hasil["ids"][0] if i not in kecuali][:jumlah]
+        """Potongan yang lolos saringan, urut dari yang paling mirip dengan vektor kueri."""
+        if jumlah <= 0:
+            return []
+        kueri = np.asarray(vektor, dtype=np.float32)
+        kueri = kueri / (np.linalg.norm(kueri) or 1.0)
+        hasil: list[Potongan] = []
+        for i in np.argsort(-(self._matriks @ kueri), kind="stable"):
+            p = self._potongan[i]
+            if p.id in kecuali or not saring(p):
+                continue
+            hasil.append(p)
+            if len(hasil) == jumlah:
+                break
+        return hasil
+
+
+def dari_tabel(p: Potongan) -> bool:
+    """Potongan dari tabel 58 jenis, bukan dari dokumen sumber."""
+    return p.id.startswith("jenis:")
 
 
 # ---------------------------------------------------------------------------- prompt
@@ -433,15 +419,16 @@ class PenasihatRag:
         vektor = self.penyemat.semat_kueri(teks_kueri(jenis, kondisi), batas_waktu_detik)
         konteks += self.indeks.cari(
             vektor,
-            {"kode_jenis": {"$contains": jenis.kode_jenis}},
+            lambda p: jenis.kode_jenis in p.kode_jenis,
             self.jumlah_potongan - len(konteks),
             dipakai,
         )
         if len(konteks) < MINIMUM_POTONGAN_KODE:
             dipakai = {p.id for p in konteks}
+            # Potongan tabel jenis lain tidak ikut saat pencarian diperluas ke kelompok.
             konteks += self.indeks.cari(
                 vektor,
-                {"$and": [{"kelompok": {"$contains": jenis.kelompok.value}}, {"asal": "dokumen"}]},
+                lambda p: jenis.kelompok in p.kelompok and not dari_tabel(p),
                 self.jumlah_potongan - len(konteks),
                 dipakai,
             )
@@ -552,8 +539,6 @@ def buat_penasihat(pengaturan: Pengaturan) -> PenasihatRag | None:
         keterangan_rag = "GEMINI_API_KEY belum diisi"
         return None
     try:
-        import chromadb
-        from chromadb.config import Settings
         from google import genai
 
         klien = genai.Client(api_key=pengaturan.gemini_api_key.get_secret_value())
@@ -563,15 +548,10 @@ def buat_penasihat(pengaturan: Pengaturan) -> PenasihatRag | None:
         penulis = PenulisGemini(
             klien, pengaturan.gemini_model, pengaturan.gemini_tingkat_berpikir, pengaturan.gemini_suhu
         )
-        pengaturan.direktori_indeks_rag.mkdir(parents=True, exist_ok=True)
-        klien_chroma = chromadb.PersistentClient(
-            path=str(pengaturan.direktori_indeks_rag),
-            settings=Settings(anonymized_telemetry=False),
-        )
         # Vektor yang ikut di repo; kontainer baru tidak perlu menyemat ulang semua potongan.
         vektor_tersimpan = semat_tersimpan.muat(pengaturan.berkas_semat_rag, penyemat.nama)
         indeks = IndeksPotongan.bangun(
-            klien_chroma, ambil_basis_pengetahuan(), penyemat, vektor_tersimpan
+            pengaturan.direktori_indeks_rag, ambil_basis_pengetahuan(), penyemat, vektor_tersimpan
         )
     except Exception as galat:
         log.error("Modul RAG tidak aktif, /saran memakai tabel: %s: %s", galat.__class__.__name__, galat)

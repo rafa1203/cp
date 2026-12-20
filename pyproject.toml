@@ -8,27 +8,29 @@ dependencies = [
     "pydantic-settings>=2.16.3",
     "pillow>=13.0.0",
     "numpy>=2.5.5",
+    # Semua model (YOLO SmartWaste, YOLO11s-cls 58 jenis, OpenCLIP, MobileNetV2)
+    # dijalankan sebagai ONNX, jadi server tidak membutuhkan PyTorch.
     "onnxruntime>=1.32.0",
+    # Resize letterbox YOLO SmartWaste (app/services/yolo.py). Versi headless
+    # tidak membutuhkan libGL, jadi image Docker tetap kecil.
+    "opencv-python-headless>=4.12.0",
     # Untuk scripts/unduh_model.py; sudah ikut fastapi[standard], ditulis agar jelas.
     "httpx>=0.28.1",
-    # YOLO11s-cls 58 jenis (models/best.pt). Membutuhkan PyTorch; pasang versi
-    # CPU lebih dulu agar pip tidak mengunduh versi CUDA yang besar:
-    # pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-    "ultralytics>=8.4.218",
     # Modul RAG /saran (app/services/rag.py): Gemini untuk embedding dan penulisan
-    # saran, ChromaDB untuk indeks potongan. Tanpa LangChain, karena alurnya cukup
-    # satu pencarian dan satu panggilan Gemini.
+    # saran. Indeks potongan cukup matriks numpy (122 potongan), jadi tanpa
+    # ChromaDB dan tanpa LangChain.
     "google-genai>=3.11.1",
-    "chromadb>=1.5.9",
 ]
 
 [dependency-groups]
 dev = ["pytest>=9.2.0"]
-# Hanya untuk scripts/ekspor_openclip.py dan scripts/ekspor_mobilenet.py (Keras
-# dengan backend PyTorch, tanpa TensorFlow). Pasang PyTorch CPU lebih dulu:
-# pip install torch --index-url https://download.pytorch.org/whl/cpu
+# Hanya untuk skrip ekspor model di laptop: ekspor_openclip.py, ekspor_mobilenet.py
+# (Keras dengan backend PyTorch, tanpa TensorFlow), dan ekspor_yolo_jenis.py
+# (Ultralytics). Tidak dipasang di server. Pasang PyTorch CPU lebih dulu:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ekspor = [
     "torch>=2.15.0",
+    "ultralytics>=8.4.218",
     "open_clip_torch>=4.2.2",
     "onnx>=1.23.2",
     "onnxscript>=0.7.2",

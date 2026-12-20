@@ -47,7 +47,11 @@ def kesehatan(
             yolo_klasifikasi=status_pengenal(PengenalYoloJenis),
             openclip=status_pengenal(PengenalOpenClip),
             yolo=status_modul(detektor is not None),
-            mobilenet=status_modul(pengklasifikasi is not None),
+            mobilenet=(
+                status_modul(pengklasifikasi is not None)
+                if pengaturan.mobilenet_aktif
+                else StatusModul.nonaktif
+            ),
             # Tiruan atau nonaktif: teks saran diambil dari catatan tabel 58 jenis.
             rag=status_modul(penasihat is not None),
         ),

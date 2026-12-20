@@ -10,7 +10,7 @@ berubah, lalu commit berkasnya:
 
     python scripts/ekspor_semat_rag.py
 
-Skrip membangun indeks data/chroma seperti saat server mulai (hanya potongan
+Skrip menyusun indeks RAG seperti saat server mulai (hanya potongan
 yang belum punya vektor yang disemat, jadi butuh GEMINI_API_KEY dan kuota
 embedding), lalu menulis semua vektornya. Jika kuota habis, skrip gagal tanpa
 mengubah berkas.

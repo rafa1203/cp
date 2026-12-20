@@ -18,14 +18,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# OpenCV, yang ikut terpasang bersama Ultralytics, membutuhkan libGL dan GLib.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
-
-# Ultralytics (YOLO11s-cls, models/best.pt) membutuhkan PyTorch. Versi CPU
-# dipasang lebih dulu; tanpa ini pip mengunduh versi CUDA yang berukuran beberapa GB.
-RUN pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# Semua model berformat ONNX, jadi image tidak memuat PyTorch, Ultralytics,
+# atau libGL (OpenCV yang dipakai versi headless).
 
 # Dependensi dipasang lebih dulu agar lapisan ini tetap di cache saat kode berubah.
 # Paket dipasang editable supaya data/ dan models/ dibaca dari /app.
@@ -33,7 +27,7 @@ COPY pyproject.toml ./
 RUN mkdir app && touch app/__init__.py && pip install -e .
 
 # Model diunduh sebelum kode disalin, supaya perubahan kode tidak membuat
-# model (sekitar 340 MB) diunduh ulang. Skrip gagal jika SHA-256 tidak cocok
+# model (sekitar 360 MB dengan OpenCLIP ViT-L/14) diunduh ulang. Skrip gagal jika SHA-256 tidak cocok
 # dengan manifest. Token repo privat hanya ada selama langkah ini dan tidak
 # tersimpan di image.
 COPY models/manifest.json models/
@@ -51,12 +45,12 @@ COPY data data/
 COPY app app/
 
 # Hugging Face Spaces menjalankan kontainer sebagai UID 1000.
-# data/chroma (indeks RAG) ditulis saat server mulai, sedangkan data/admin dan
+# data/indeks_rag (cache vektor RAG) ditulis saat server mulai, sedangkan data/admin dan
 # data/rag/sumber ditulis panel admin, jadi semuanya harus bisa ditulis pengguna ini.
 # Tanpa penyimpanan permanen, isinya kembali seperti image setiap kontainer dimulai ulang.
 RUN useradd --create-home --uid 1000 pengguna \
-    && mkdir -p data/chroma data/admin data/rag/sumber_nonaktif \
-    && chown -R pengguna data/chroma data/admin data/rag/sumber data/rag/sumber_nonaktif
+    && mkdir -p data/indeks_rag data/admin data/rag/sumber_nonaktif \
+    && chown -R pengguna data/indeks_rag data/admin data/rag/sumber data/rag/sumber_nonaktif
 USER pengguna
 
 # Server publik tidak boleh memberi hasil tiruan: tanpa model, endpoint model
@@ -72,7 +66,7 @@ ENV FORWARDED_ALLOW_IPS="127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.6
 
 EXPOSE 8000
 
-# Memuat semua model butuh sekitar 20 detik.
+# Memuat semua model butuh sekitar 10 detik.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/kesehatan', timeout=8)"
 

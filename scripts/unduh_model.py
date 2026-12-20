@@ -151,22 +151,39 @@ def periksa_semua(direktori: Path, daftar: Iterable[EntriManifest]) -> list[str]
     return masalah
 
 
+def _baca_data_manifest(jalur_manifest: Path) -> dict:
+    if jalur_manifest.exists():
+        return json.loads(jalur_manifest.read_text(encoding="utf-8"))
+    return {"keterangan": KETERANGAN_MANIFEST, "berkas": {}}
+
+
+def _tulis_data_manifest(data: dict, jalur_manifest: Path) -> None:
+    data["berkas"] = dict(sorted(data["berkas"].items()))
+    jalur_manifest.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
+
+
 def tambah_ke_manifest(daftar_berkas: Iterable[Path], jalur_manifest: Path) -> None:
     """Mencatat SHA-256 dan ukuran berkas ke manifest, menimpa entri bernama sama."""
-    if jalur_manifest.exists():
-        data = json.loads(jalur_manifest.read_text(encoding="utf-8"))
-    else:
-        data = {"keterangan": KETERANGAN_MANIFEST, "berkas": {}}
+    data = _baca_data_manifest(jalur_manifest)
     for jalur in daftar_berkas:
         data["berkas"][jalur.name] = {
             "sha256": hitung_sha256(jalur),
             "ukuran": jalur.stat().st_size,
         }
         print(f"{jalur.name}: dicatat ke manifest.")
-    data["berkas"] = dict(sorted(data["berkas"].items()))
-    jalur_manifest.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
-    )
+    _tulis_data_manifest(data, jalur_manifest)
+
+
+def hapus_dari_manifest(daftar_nama: Iterable[str], jalur_manifest: Path) -> None:
+    """Menghapus entri model yang tidak lagi dipakai server dari manifest."""
+    data = _baca_data_manifest(jalur_manifest)
+    for nama in daftar_nama:
+        if data["berkas"].pop(Path(nama).name, None) is None:
+            raise GalatModel(f"{nama} tidak ada di manifest.")
+        print(f"{Path(nama).name}: dihapus dari manifest.")
+    _tulis_data_manifest(data, jalur_manifest)
 
 
 def main() -> int:
@@ -183,12 +200,22 @@ def main() -> int:
     aksi.add_argument(
         "--tambah", nargs="+", type=Path, metavar="BERKAS", help="Mencatat berkas ke manifest."
     )
+    aksi.add_argument(
+        "--hapus", nargs="+", metavar="NAMA", help="Menghapus entri berkas dari manifest."
+    )
     parser.add_argument("--direktori", type=Path, default=DIREKTORI_MODEL)
     parser.add_argument("--manifest", type=Path, default=BERKAS_MANIFEST)
     argumen = parser.parse_args()
 
     if argumen.tambah:
         tambah_ke_manifest(argumen.tambah, argumen.manifest)
+        return 0
+    if argumen.hapus:
+        try:
+            hapus_dari_manifest(argumen.hapus, argumen.manifest)
+        except GalatModel as galat:
+            print(galat, file=sys.stderr)
+            return 1
         return 0
 
     daftar = muat_manifest(argumen.manifest)

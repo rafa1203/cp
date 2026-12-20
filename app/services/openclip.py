@@ -17,10 +17,10 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
 from PIL import Image
 
 from app.config import ambil_pengaturan
+from app.services.sesi_onnx import buat_sesi
 from app.services.taksonomi import ambil_jenis, sidik_deskripsi
 
 @dataclass(frozen=True)
@@ -154,7 +154,7 @@ def muat_pengenal(direktori_model: Path, varian: str | None = None) -> PengenalO
     if not (path_enkoder.exists() and path_teks.exists()):
         return None
     teks = muat_vektor_teks(path_teks)
-    sesi = ort.InferenceSession(str(path_enkoder), providers=["CPUExecutionProvider"])
+    sesi = buat_sesi(path_enkoder)
     nama_masukan = sesi.get_inputs()[0].name
 
     def enkode_gambar(masukan: np.ndarray) -> np.ndarray:

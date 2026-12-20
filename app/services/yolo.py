@@ -19,14 +19,14 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-import cv2  # ikut terpasang bersama Ultralytics
+import cv2  # opencv-python-headless
 import numpy as np
-import onnxruntime as ort
 from PIL import Image
 
 from app.config import ambil_pengaturan
 from app.schemas.deteksi import ObjekTerdeteksi
 from app.schemas.umum import KelasYolo, Kotak
+from app.services.sesi_onnx import buat_sesi
 
 BERKAS_YOLO = "yolo_smartwaste.onnx"
 UKURAN_BAWAAN = 640
@@ -204,7 +204,7 @@ def muat_detektor(direktori_model: Path) -> DetektorYolo | None:
 
 def muat_berkas_detektor(path: Path) -> DetektorYolo:
     """Memuat berkas ONNX YOLO tertentu (juga dipakai scripts/evaluasi_detektor.py)."""
-    sesi = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    sesi = buat_sesi(path)
     metadata = sesi.get_modelmeta().custom_metadata_map
     if "names" not in metadata:
         raise ValueError(

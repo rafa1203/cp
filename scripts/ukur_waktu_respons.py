@@ -62,6 +62,8 @@ class HasilSatuFoto:
     jumlah_objek: int
     status: list[str]
     saran: list[float] = field(default_factory=list)
+    # Header X-Sumber-Saran setiap /saran: rag atau tabel.
+    asal_saran: list[str] = field(default_factory=list)
     rekomendasi: list[float] = field(default_factory=list)
     total: float = 0.0
     # Waktu sampai kartu jenis dan lokasi semua objek tampil (saran boleh menyusul).
@@ -153,11 +155,11 @@ def ukur_satu_foto(
         status=[o["identifikasi"]["status"] for o in objek],
     )
 
-    def saran(kode: str) -> tuple[float, float]:
+    def saran(kode: str) -> tuple[float, float, str]:
         awal = time.perf_counter()
-        periksa(klien.post(f"{url}/saran", json={"kode_jenis": kode}))
+        respons = periksa(klien.post(f"{url}/saran", json={"kode_jenis": kode}))
         akhir = time.perf_counter()
-        return akhir - awal, akhir
+        return akhir - awal, akhir, respons.headers.get("X-Sumber-Saran", "-")
 
     def rekomendasi(kode: str) -> tuple[float, float]:
         awal = time.perf_counter()
@@ -170,10 +172,11 @@ def ukur_satu_foto(
     tugas_rekomendasi = [pelaksana.submit(rekomendasi, k) for k in kode]
     hasil_saran = [t.result() for t in tugas_saran]
     hasil_rekomendasi = [t.result() for t in tugas_rekomendasi]
-    hasil.saran = [d for d, _ in hasil_saran]
+    hasil.saran = [d for d, _, _ in hasil_saran]
+    hasil.asal_saran = [asal for _, _, asal in hasil_saran]
     hasil.rekomendasi = [d for d, _ in hasil_rekomendasi]
     hasil.sampai_lokasi = max(a for _, a in hasil_rekomendasi) - mulai
-    hasil.total = max(a for _, a in hasil_saran + hasil_rekomendasi) - mulai
+    hasil.total = max([a for _, a, _ in hasil_saran] + [a for _, a in hasil_rekomendasi]) - mulai
     return hasil
 
 
@@ -213,6 +216,19 @@ def main() -> None:
     status = [s for h in hasil for s in h.status]
     pindai = [h.pindai for h in hasil]
     modul = ", ".join(f"{k} {v}" for k, v in kesehatan["modul"].items())
+    asal = [a for h in hasil for a in h.asal_saran]
+    if kesehatan["modul"].get("rag") == "asli":
+        keterangan_rag = (
+            f"/saran memakai RAG (Gemini): {asal.count('rag')} dari {len(asal)} saran berasal dari RAG dan "
+            f"{asal.count('tabel')} dari catatan tabel (header X-Sumber-Saran). Server menyimpan saran per "
+            "kode jenis di cache, jadi kode yang muncul lagi tidak memanggil Gemini."
+        )
+    else:
+        keterangan_rag = (
+            "Modul RAG tidak aktif, jadi /saran hanya membaca catatan tabel 58 jenis. Karena /saran dan "
+            "/rekomendasi berjalan paralel, anggaran untuk RAG (Gemini) kira-kira "
+            f"{angka(TARGET_DETIK - np.mean(pindai), 1)} detik dikurangi waktu jaringan."
+        )
     baris = [
         ("POST /pindai", pindai),
         ("POST /saran (per objek)", [d for h in hasil for d in h.saran]),
@@ -245,9 +261,7 @@ def main() -> None:
         f"{angka(TARGET_DETIK, 0)} detik; rata-ratanya {angka(np.mean(total))} detik "
         f"({'memenuhi' if np.mean(total) <= TARGET_DETIK else 'tidak memenuhi'} target rata-rata).",
         "",
-        "Waktu jaringan HP ke server tidak termasuk. Selama modul RAG masih tiruan, /saran hanya membaca "
-        "tabel 58 jenis. Karena /saran dan /rekomendasi berjalan paralel, anggaran untuk RAG (Gemini) "
-        f"kira-kira {angka(TARGET_DETIK - np.mean(pindai), 1)} detik dikurangi waktu jaringan.",
+        "Waktu jaringan HP ke server tidak termasuk. " + keterangan_rag,
     ]
     teks = "\n".join(keluaran) + "\n"
     print("\n" + teks)

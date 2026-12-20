@@ -43,15 +43,16 @@ class Pengaturan(BaseSettings):
     rag_batas_waktu_detik: float = Field(default=8.0, gt=0, le=60)
     # Saran yang sama (kode jenis dan kondisi) disimpan di memori. 0 mematikan.
     rag_ukuran_cache: int = Field(default=256, ge=0)
-    # Indeks ChromaDB dibangun saat server mulai dan tidak di-commit.
-    direktori_indeks_rag: Path = DIREKTORI_BACKEND / "data" / "chroma"
+    # Cache vektor potongan yang disemat server sendiri (potongan baru atau yang
+    # berubah setelah semat_potongan.json dibuat). Tidak di-commit.
+    direktori_indeks_rag: Path = DIREKTORI_BACKEND / "data" / "indeks_rag"
     # Vektor potongan yang di-commit (scripts/ekspor_semat_rag.py). Potongan yang
     # teksnya sama tidak disemat ulang, sehingga kontainer baru di hosting tidak
     # memakai kuota embedding saat mulai.
     berkas_semat_rag: Path = DIREKTORI_BACKEND / "data" / "rag" / "semat_potongan.json"
 
     # Ambang confidence pengenal jenis (Keputusan 6), berlaku untuk YOLO11s-cls
-    # (models/best.pt) maupun OpenCLIP. Di bawah ambang ini status menjadi
+    # (best.pt, dijalankan sebagai models/yolo_jenis.onnx) maupun OpenCLIP. Di bawah ambang ini status menjadi
     # perlu_konfirmasi. Namanya tetap AMBANG_OPENCLIP agar .env lama tetap berlaku.
     ambang_openclip: float = Field(default=0.6, ge=0, le=1)
 
@@ -131,6 +132,16 @@ class Pengaturan(BaseSettings):
 
     direktori_model: Path = DIREKTORI_BACKEND / "models"
     direktori_data: Path = DIREKTORI_BACKEND / "data"
+
+    # ONNX Runtime (app/services/sesi_onnx.py). Jumlah utas 0 berarti otomatis
+    # sesuai jumlah inti CPU. Hemat memori mematikan arena memori CPU agar RAM
+    # puncak lebih kecil, misalnya untuk hosting dengan RAM 512 MB-1 GB.
+    onnx_jumlah_utas: int = Field(default=0, ge=0, le=64)
+    onnx_hemat_memori: bool = True
+    # MobileNetV2 hanya dipakai untuk pengujian pembanding (/klasifikasi-12,
+    # Keputusan 3), jadi bisa dimatikan di hosting agar RAM lebih hemat.
+    # Jika false, /klasifikasi-12 menjawab 503 (atau data tiruan di pengembangan).
+    mobilenet_aktif: bool = True
 
     # Panel admin di /admin. Hanya admin yang login; warga tetap memakai
     # aplikasi tanpa akun. Selama ADMIN_SANDI_HASH kosong, login ditolak. Isi
