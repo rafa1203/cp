@@ -63,6 +63,14 @@ def main() -> None:
             "/rekomendasi", params={"kode_jenis": "AN10", "lat": -6.91, "lon": 107.61, "batas": 2}
         ).json(),
     )
+    # Daur ulang: ide berlangkah (AN05), ide berupa uraian (OR01), dan jenis berbahaya (B301).
+    for kode in ("AN05", "OR01", "B301"):
+        simpan(f"daur_ulang_{kode}.json", klien.get(f"/daur-ulang/{kode}").json())
+    # Dengan RAG_AKTIF=false asisten menjawab tidak_tersedia.
+    simpan(
+        "tanya_daur_ulang_tidak_tersedia.json",
+        klien.post("/daur-ulang/tanya", json={"kode_jenis": "AN05", "pertanyaan": "Bisa jadi apa?"}).json(),
+    )
     simpan("jenis.json", klien.get("/jenis").json())
     simpan("kesehatan.json", klien.get("/kesehatan").json())
 

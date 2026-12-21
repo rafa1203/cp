@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 
 # Endpoint aplikasi yang waktu responsnya dicatat.
 ENDPOINT_DICATAT = frozenset(
-    {"/pindai", "/deteksi", "/identifikasi", "/saran", "/rekomendasi", "/klasifikasi-12", "/jenis"}
+    {"/pindai", "/deteksi", "/identifikasi", "/saran", "/daur-ulang/tanya", "/rekomendasi", "/klasifikasi-12", "/jenis"}
 )
 
 _SKEMA = """

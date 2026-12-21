@@ -12,6 +12,8 @@ def test_semua_endpoint_terdaftar(klien: TestClient) -> None:
         "/deteksi",
         "/identifikasi",
         "/saran",
+        "/daur-ulang/{kode_jenis}",
+        "/daur-ulang/tanya",
         "/rekomendasi",
         "/lokasi-terdekat",
         "/label",

@@ -122,6 +122,11 @@ def kuota_menit_habis(galat: Exception) -> bool:
     return ("429" in teks or "RESOURCE_EXHAUSTED" in teks) and "PerDay" not in teks
 
 
+def kuota_harian_habis(galat: Exception) -> bool:
+    """Diperiksa pada pesan utuh: quotaId "...PerDay..." ada jauh di belakang pesan Gemini."""
+    return "PerDay" in str(galat)
+
+
 def _masukan_semat(p: Potongan) -> str:
     return f"{p.label_sumber}\n{p.teks}"
 
@@ -189,6 +194,12 @@ class PenulisGemini:
         self._suhu = suhu
 
     def tulis(self, instruksi: str, isi: str, batas_waktu_detik: float) -> KeluaranLlm:
+        return self.tulis_skema(instruksi, isi, KeluaranLlm, batas_waktu_detik)
+
+    def tulis_skema[M: BaseModel](
+        self, instruksi: str, isi: str, skema: type[M], batas_waktu_detik: float
+    ) -> M:
+        """Meminta jawaban JSON dengan skema tertentu (dipakai /saran dan chat daur ulang)."""
         from google.genai import types
 
         respons = self._klien.models.generate_content(
@@ -199,7 +210,7 @@ class PenulisGemini:
                 temperature=self._suhu,
                 max_output_tokens=2048,
                 response_mime_type="application/json",
-                response_schema=KeluaranLlm,
+                response_schema=skema,
                 thinking_config=(
                     types.ThinkingConfig(thinking_level=self._tingkat_berpikir)
                     if self._tingkat_berpikir
@@ -208,9 +219,9 @@ class PenulisGemini:
                 http_options=_opsi_http(batas_waktu_detik),
             ),
         )
-        if isinstance(respons.parsed, KeluaranLlm):
+        if isinstance(respons.parsed, skema):
             return respons.parsed
-        return KeluaranLlm.model_validate_json(respons.text or "")
+        return skema.model_validate_json(respons.text or "")
 
 
 # --------------------------------------------------------------------------- indeks
@@ -417,9 +428,10 @@ class PenasihatRag:
         konteks = [self.indeks.potongan(id_jenis(jenis.kode_jenis))]
         dipakai = {konteks[0].id}
         vektor = self.penyemat.semat_kueri(teks_kueri(jenis, kondisi), batas_waktu_detik)
+        # Potongan khusus fitur daur ulang (ide kerajinan) tidak ikut di /saran.
         konteks += self.indeks.cari(
             vektor,
-            lambda p: jenis.kode_jenis in p.kode_jenis,
+            lambda p: jenis.kode_jenis in p.kode_jenis and not p.hanya_daur_ulang,
             self.jumlah_potongan - len(konteks),
             dipakai,
         )
@@ -428,7 +440,7 @@ class PenasihatRag:
             # Potongan tabel jenis lain tidak ikut saat pencarian diperluas ke kelompok.
             konteks += self.indeks.cari(
                 vektor,
-                lambda p: jenis.kelompok in p.kelompok and not dari_tabel(p),
+                lambda p: jenis.kelompok in p.kelompok and not dari_tabel(p) and not p.hanya_daur_ulang,
                 self.jumlah_potongan - len(konteks),
                 dipakai,
             )
@@ -474,6 +486,7 @@ class PenasihatRag:
 
         mulai = time.perf_counter()
         jejak: dict = {}
+        kuota_harian = False
         try:
             # Batas waktu httpx berlaku per tahap koneksi, bukan untuk seluruh
             # permintaan, jadi batas total dijaga di sini. Pekerjaan yang lewat
@@ -489,6 +502,7 @@ class PenasihatRag:
             alasan = f"jawaban LLM tidak sesuai skema: {galat.__class__.__name__}"
         except Exception as galat:  # jaringan, kuota, atau galat API lain
             alasan = f"{galat.__class__.__name__}: {str(galat)[:200]}"
+            kuota_harian = kuota_harian_habis(galat)
 
         waktu = time.perf_counter() - mulai
         konteks = list(jejak.get("konteks", []))
@@ -501,7 +515,7 @@ class PenasihatRag:
                     while len(self._cache) > self._ukuran_cache:
                         self._cache.popitem(last=False)
             return hasil
-        if "PerDay" in alasan:
+        if kuota_harian:
             self._rehat_sampai = time.monotonic() + REHAT_KUOTA_HARIAN_DETIK
             log.warning("Kuota harian Gemini habis; /saran memakai tabel selama %d menit", REHAT_KUOTA_HARIAN_DETIK // 60)
         # Isi kondisi tidak dicatat di log karena berasal dari pengguna.

@@ -349,6 +349,27 @@ def test_kuota_harian_habis_mengistirahatkan_gemini(indeks):
     assert kedua.saran == saran_dari_tabel(cari_jenis("AN01"))
 
 
+# Bentuk pesan ClientError google-genai untuk kuota harian: quotaId berada jauh
+# setelah 200 karakter pertama.
+PESAN_KUOTA_HARIAN = (
+    "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, "
+    "please check your plan and billing details. For more information on this error, head to: "
+    "https://ai.google.dev/gemini-api/docs/rate-limits.', 'status': 'RESOURCE_EXHAUSTED', 'details': "
+    "[{'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': "
+    "'generativelanguage.googleapis.com/generate_content_free_tier_requests', "
+    "'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier'}]}]}}"
+)
+
+
+def test_kuota_harian_dikenali_dari_pesan_gemini_yang_panjang(indeks):
+    assert PESAN_KUOTA_HARIAN.index("PerDay") > 200
+    p = penasihat(indeks, RuntimeError(PESAN_KUOTA_HARIAN))
+    p.saran(PermintaanSaran(kode_jenis="B305"))
+    p.saran(PermintaanSaran(kode_jenis="AN01"))
+    assert len(p.penulis.prompt) == 1
+    assert p.rehat_tersisa_detik > 0
+
+
 def test_cache_hanya_menyimpan_jawaban_rag(indeks):
     baik = KeluaranLlm(tindakan=Tindakan.disposal, teks_saran="Masukkan ke kantong tertutup.", potongan_dipakai=[1])
     p = penasihat(indeks, baik)

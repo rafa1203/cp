@@ -9,6 +9,7 @@ from app.config import ambil_pengaturan, daftar_cors_asal
 from app.routers import (
     admin,
     beranda,
+    daur_ulang,
     deteksi,
     identifikasi,
     jenis,
@@ -64,7 +65,8 @@ app = FastAPI(
 )
 
 for modul in (
-    pindai, deteksi, identifikasi, saran, rekomendasi, jenis, klasifikasi12, kesehatan, admin, beranda
+    pindai, deteksi, identifikasi, saran, daur_ulang, rekomendasi, jenis, klasifikasi12, kesehatan,
+    admin, beranda,
 ):
     app.include_router(modul.router)
 

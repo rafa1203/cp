@@ -6,6 +6,10 @@ Isinya dua macam potongan:
 2. potongan pasal atau bagian dokumen resmi dari data/rag/sumber/*.md, yang
    formatnya dijelaskan di data/rag/sumber/README.md.
 
+Bagian dengan kunci `ide` berisi cara mengolah sampah menjadi suatu barang, dan
+dipakai fitur daur ulang sendiri (GET /daur-ulang). Berkas berkepala
+`penggunaan: daur_ulang` hanya dipakai fitur itu dan tidak ikut di /saran.
+
 Metadata setiap potongan: kode_jenis, kelompok, tindakan, lokasi_tujuan, dan sumber.
 """
 
@@ -43,6 +47,10 @@ class Potongan:
     # Hanya untuk potongan dari tabel 58 jenis.
     tindakan: tuple[str, ...] = ()
     lokasi_tujuan: tuple[str, ...] = ()
+    # Nama barang hasil olahan, jika bagian ini berisi cara mendaur ulang.
+    ide: str | None = None
+    # True untuk potongan dari berkas berkepala "penggunaan: daur_ulang".
+    hanya_daur_ulang: bool = False
 
     @property
     def label_sumber(self) -> str:
@@ -85,8 +93,10 @@ def potongan_jenis(jenis: JenisSampah) -> Potongan:
     )
 
 
-_KUNCI_KEPALA = {"id", "judul", "singkatan", "tautan", "diakses", "sha256", "catatan"}
-_KUNCI_BAGIAN = {"kelompok", "kode_jenis", "tautan"}
+_KUNCI_KEPALA = {"id", "judul", "singkatan", "tautan", "diakses", "sha256", "catatan", "penggunaan"}
+_KUNCI_BAGIAN = {"kelompok", "kode_jenis", "tautan", "ide"}
+# "saran" (bawaan): dipakai /saran dan fitur daur ulang; "daur_ulang": hanya fitur daur ulang.
+_PENGGUNAAN = {"saran", "daur_ulang"}
 
 
 def _slug(teks: str) -> str:
@@ -108,6 +118,12 @@ def baca_sumber(path: Path, semua_jenis: dict[str, JenisSampah]) -> list[Potonga
     for wajib in ("id", "judul", "singkatan", "tautan", "diakses"):
         if not kepala.get(wajib):
             raise ValueError(f"{path.name}: kepala '{wajib}' wajib diisi")
+    penggunaan = kepala.get("penggunaan") or "saran"
+    if penggunaan not in _PENGGUNAAN:
+        raise ValueError(
+            f"{path.name}: kepala penggunaan '{penggunaan}' tidak dikenal "
+            f"(pilihan: {', '.join(sorted(_PENGGUNAAN))})"
+        )
 
     hasil: list[Potongan] = []
     for blok in re.split(r"^## ", cocok.group(2), flags=re.MULTILINE)[1:]:
@@ -152,6 +168,8 @@ def baca_sumber(path: Path, semua_jenis: dict[str, JenisSampah]) -> list[Potonga
                 tautan=meta.get("tautan") or kepala["tautan"],
                 kode_jenis=kode,
                 kelompok=kelompok,
+                ide=meta.get("ide") or None,
+                hanya_daur_ulang=penggunaan == "daur_ulang",
             )
         )
     if not hasil:
